@@ -43,7 +43,7 @@ export function SiteFooter(): React.JSX.Element {
           <ul className="mt-4 grid gap-2.5 text-sm text-muted-foreground">
             {EXPLORE.map((l) => (
               <li key={l.href}>
-                <Link className="transition-colors hover:text-foreground" href={l.href}>
+                <Link className="transition-colors hover:text-foreground" href={l.href} prefetch={false}>
                   {l.label}
                 </Link>
               </li>
@@ -65,10 +65,10 @@ export function SiteFooter(): React.JSX.Element {
         <div className="container-page flex flex-col gap-2 py-6 text-[13px] text-subtle-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getUTCFullYear()} EasyJobs · We always link to the original posting.</p>
           <p className="flex gap-4">
-            <Link className="hover:text-foreground" href="/about">
+            <Link className="hover:text-foreground" href="/about" prefetch={false}>
               About & sources
             </Link>
-            <Link className="hover:text-foreground" href="/saved">
+            <Link className="hover:text-foreground" href="/saved" prefetch={false}>
               Saved jobs
             </Link>
             <span>*off by default</span>

@@ -1,34 +1,30 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect, useState, type ReactNode } from "react";
 import { ThemeProvider } from "next-themes";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useRehydrateSavedStore } from "@/lib/hooks/use-hydrated";
+import { onToasterNeeded } from "@/lib/notify";
 import dynamic from "next/dynamic";
 
-// Loaded right after hydration (toasts are only ever triggered by user actions).
+// Toasts are only ever triggered by user actions, so the sonner UI chunk loads on the first notification.
 const Toaster = dynamic(() => import("@/components/ui/toaster").then((m) => m.Toaster), { ssr: false });
 
-function makeQueryClient(): QueryClient {
-  return new QueryClient({
-    defaultOptions: {
-      queries: { staleTime: 30_000, gcTime: 5 * 60_000, refetchOnWindowFocus: false, retry: 1 },
-    },
-  });
+function LazyToaster(): React.JSX.Element | null {
+  const [needed, setNeeded] = useState(false);
+  useEffect(() => {
+    if (needed) return;
+    return onToasterNeeded(() => setNeeded(true));
+  }, [needed]);
+  return needed ? <Toaster /> : null;
 }
 
+/** Root providers: theme, the saved-jobs store rehydration and the on-demand toaster. */
 export function Providers({ children }: { children: ReactNode }): React.JSX.Element {
-  const [queryClient] = useState(makeQueryClient);
   useRehydrateSavedStore();
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <NuqsAdapter>
-        <QueryClientProvider client={queryClient}>
-          {children}
-          <Toaster />
-        </QueryClientProvider>
-      </NuqsAdapter>
+      {children}
+      <LazyToaster />
     </ThemeProvider>
   );
 }

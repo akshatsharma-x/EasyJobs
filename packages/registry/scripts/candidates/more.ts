@@ -45,7 +45,7 @@ Asurion | asurion.com | mnc product gcc | Nashville, US | in | -
 Appian | appian.com | product | McLean, US | in | -
 Pipedrive | pipedrive.com | product unicorn | New York, US | - | -
 Athenahealth | athenahealth.com | product gcc | Watertown, US | in p1 | - | athenahealth
-Siemens Healthineers | siemens-healthineers.com | mnc product gcc | Erlangen, DE | in | -
+Siemens Healthineers | siemens-healthineers.com | mnc product gcc | Erlangen, DE | in | wd:https://onehealthineers.wd3.myworkdayjobs.com/SHSJB url:https://www.siemens-healthineers.com/careers
 Arcesium | arcesium.com | fintech product | New York, US | in p1 | -
 AlphaGrep | alphagrep.com | fintech startup | Singapore, SG | in | - | AlphaGrep Securities
 iRage | irage.in | fintech startup | Mumbai, IN | in | -
@@ -345,4 +345,30 @@ Gorgias | gorgias.com | startup product | San Francisco, US | - | -
 Okendo | okendo.io | startup product | Sydney, AU | remote | -
 Yotpo | yotpo.com | startup product | New York, US | - | -
 Triple Whale | triplewhale.com | startup product | Columbus, US | - | -
+# ── Market leaders from company_data.csv (W2 registry hygiene, 2026-12-28) ──
+# Top-ranked companies in the market list that the registry did not cover yet (rank in the CSV).
+Procter & Gamble | pg.com | mnc | Cincinnati, US | in | - | P&G; Procter and Gamble
+Novo Nordisk | novonordisk.com | mnc | Bagsvaerd, DK | in | - | Novo Nordisk A/S
+Nestle | nestle.com | mnc | Vevey, CH | in | - | Nestle S.A.; Nestle AG
+ASML | asml.com | mnc product | Veldhoven, NL | in | - | ASML Holding
+Linde | linde.com | mnc | Woking, GB | in | - | Linde plc; Linde AG
+BHP Group | bhp.com | mnc | Melbourne, AU | in | - | BHP
+Morgan Stanley | morganstanley.com | mnc fintech bank | New York, US | in p1 | -
+Blackstone | blackstone.com | mnc fintech | New York, US | in | - | Blackstone Group
+Prologis | prologis.com | mnc | San Francisco, US | in | -
+Rio Tinto | riotinto.com | mnc | London, GB | in | - | Rio Tinto Group
+Gilead Sciences | gilead.com | mnc | Foster City, US | in | -
+Vertex Pharmaceuticals | vrtx.com | mnc | Boston, US | in | -
+Zoetis | zoetis.com | mnc | Parsippany, US | in | -
+Mercedes-Benz Group | mercedes-benz.com | mnc | Stuttgart, DE | in | - | Daimler; Mercedes-Benz AG
+Audi | audi.com | mnc | Ingolstadt, DE | in | - | Audi AG
+Regeneron | regeneron.com | mnc | Tarrytown, US | in | - | Regeneron Pharmaceuticals
+Zurich Insurance | zurich.com | mnc fintech | Zurich, CH | in | - | Zurich Insurance Group
+Hitachi | hitachi.com | mnc | Tokyo, JP | in | - | Hitachi Ltd
+Honda Motor | global.honda | mnc | Tokyo, JP | in | - | Honda
+Takeda Pharmaceutical | takeda.com | mnc | Tokyo, JP | in | - | Takeda
+Arthur J. Gallagher | ajg.com | mnc fintech | Rolling Meadows, US | in | - | Gallagher
+Danone | danone.com | mnc | Paris, FR | in | -
+Panasonic | panasonic.com | mnc | Osaka, JP | in | - | Panasonic Corporation
+Nissan Motor | nissan-global.com | mnc | Yokohama, JP | in | - | Nissan
 `);

@@ -28,16 +28,3 @@ export function JustPostedRow({ job }: { job: JobListItem }): React.JSX.Element 
     </Link>
   );
 }
-
-/** Server-rendered list (also the placeholder while the live, animated list loads). */
-export function StaticJustPostedList({ jobs }: { jobs: JobListItem[] }): React.JSX.Element {
-  return (
-    <ul className="divide-y divide-border" aria-live="polite">
-      {jobs.slice(0, JUST_POSTED_MAX).map((job) => (
-        <li key={job.id}>
-          <JustPostedRow job={job} />
-        </li>
-      ))}
-    </ul>
-  );
-}

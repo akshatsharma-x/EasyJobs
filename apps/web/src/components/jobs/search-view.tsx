@@ -8,6 +8,7 @@ import { SlidersHorizontal, TriangleAlert, Keyboard } from "lucide-react";
 import { notify } from "@/lib/notify";
 import { jobPath, type JobListItem, type SearchQuery } from "@easyjobs/contract";
 import { api } from "@/lib/api";
+import { smartSubmit } from "@/lib/smart-submit";
 import { jobOptions, jobsInfiniteOptions, searchKey } from "@/lib/query-keys";
 import {
   activeFilterCount,
@@ -17,7 +18,7 @@ import {
   type QueryPatch,
 } from "@/lib/search-state";
 import { useHotkeys } from "@/lib/hooks/use-hotkeys";
-import { SPLIT_VIEW_QUERY } from "@/lib/hooks/use-media-query";
+import { SPLIT_VIEW_QUERY, useMediaQuery } from "@/lib/hooks/use-media-query";
 import { useSavedStore } from "@/lib/saved-store";
 import { formatCount, formatTookMs } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -74,6 +75,9 @@ export function SearchView({
   const { query, setQuery, replaceQuery, clearAll } = useSearchState({ basePath, preset });
   const [selectedId, setSelectedId] = useSelectedJob();
   const [previewClosed, setPreviewClosed] = useState(false);
+  // The split preview only exists on ≥1280px screens. Rendering it there (and only there) keeps the preview's
+  // detail fetch, sanitiser chunk and hydration work off phones — the server-rendered list is all they need.
+  const splitView = useMediaQuery(SPLIT_VIEW_QUERY);
   const companies = useCompanyIndex();
   const key = searchKey(query);
 
@@ -223,39 +227,55 @@ export function SearchView({
     setWhereDirty(false);
   }, [query.location]);
 
-  // Live text search: 250 ms debounce, replace history (Enter pushes).
+  // Live text search: 250 ms debounce, replace history (Enter pushes). Submitting cancels the pending timer
+  // and suppresses the debounce, so a slow render can never let the raw text overwrite the smart filters.
+  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const submitting = useRef(false);
   useEffect(() => {
-    if (basePath !== "/jobs") return;
+    if (basePath !== "/jobs" || submitting.current) return;
     const text = what.trim();
     if (text === (query.q ?? "")) return;
     const t = setTimeout(() => {
+      debounce.current = null;
       lastQ.current = text;
       setQuery({ q: text || null }, { history: "replace" });
     }, 250);
-    return () => clearTimeout(t);
+    debounce.current = t;
+    return () => {
+      clearTimeout(t);
+      if (debounce.current === t) debounce.current = null;
+    };
   }, [what, query.q, setQuery, basePath]);
 
   const submit = useCallback(
-    async (whatText: string, whereText: string) => {
-      const { smartSubmit } = await import("@/lib/smart-submit");
-      const list = [...companies.entries()].map(([slug, c]) => ({ slug, name: c.name }));
-      const previous = query;
-      const { next, tokens } = smartSubmit(query, whatText, whereDirty ? whereText : null, list);
-      lastQ.current = next.q ?? "";
-      setWhat(next.q ?? "");
-      replaceQuery(next);
-      if (tokens.length > 0) {
-        notify.message("Smart filters applied", {
-          description: tokens.map((t) => t.label).join(" · "),
-          action: {
-            label: "Undo",
-            onClick: () => {
-              lastQ.current = whatText.trim();
-              setWhat(whatText.trim());
-              replaceQuery({ ...previous, q: whatText.trim() || undefined });
+    (whatText: string, whereText: string) => {
+      if (debounce.current !== null) {
+        clearTimeout(debounce.current);
+        debounce.current = null;
+      }
+      submitting.current = true;
+      try {
+        const list = [...companies.entries()].map(([slug, c]) => ({ slug, name: c.name }));
+        const previous = query;
+        const { next, tokens } = smartSubmit(query, whatText, whereDirty ? whereText : null, list);
+        lastQ.current = next.q ?? "";
+        setWhat(next.q ?? "");
+        replaceQuery(next);
+        if (tokens.length > 0) {
+          notify.message("Smart filters applied", {
+            description: tokens.map((t) => t.label).join(" · "),
+            action: {
+              label: "Undo",
+              onClick: () => {
+                lastQ.current = whatText.trim();
+                setWhat(whatText.trim());
+                replaceQuery({ ...previous, q: whatText.trim() || undefined });
+              },
             },
-          },
-        });
+          });
+        }
+      } finally {
+        submitting.current = false;
       }
     },
     [companies, query, replaceQuery, whereDirty],
@@ -287,7 +307,7 @@ export function SearchView({
                 setWhere(v);
                 setWhereDirty(true);
               }}
-              onSubmit={(w, l) => void submit(w, l)}
+              onSubmit={submit}
               onPickCompany={(c) => {
                 lastQ.current = "";
                 setWhat("");
@@ -414,7 +434,7 @@ export function SearchView({
             </div>
 
             <aside aria-label="Job preview" className={cn("sticky hidden self-start xl:block", stickyTop, stickyHeight)}>
-              {previewJob ? <JobPreview job={previewJob} /> : <KeyboardHints />}
+              {splitView && (previewJob ? <JobPreview job={previewJob} /> : <KeyboardHints />)}
             </aside>
           </div>
         </section>

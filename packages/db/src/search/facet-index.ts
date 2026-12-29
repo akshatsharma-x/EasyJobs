@@ -42,10 +42,54 @@ class Dict {
   }
 }
 
+/**
+ * Open-addressing id → slot lookup for the hot text-score conversion (62k hits per query on broad
+ * searches). ~2× faster than Map.get with the same key: FNV-1a over char codes, linear probing, and the
+ * ids array itself for equality checks. Built once per snapshot; ids are unique (primary key).
+ */
+class IdIndex {
+  private readonly table: Int32Array;
+  private readonly mask: number;
+  constructor(
+    private readonly ids: readonly string[],
+    n: number,
+  ) {
+    let size = 1;
+    while (size < n * 2) size <<= 1;
+    this.mask = size - 1;
+    this.table = new Int32Array(size);
+    for (let i = 0; i < n; i++) {
+      let p = this.hash(ids[i]!);
+      while (this.table[p] !== 0) p = (p + 1) & this.mask;
+      this.table[p] = i + 1; // 0 = empty, stored as slot + 1
+    }
+  }
+  private hash(s: string): number {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+    return h & this.mask;
+  }
+  /** Slot of `id`, or -1 when it is not part of the snapshot. */
+  get(id: string): number {
+    const ids = this.ids;
+    const table = this.table;
+    const mask = this.mask;
+    let p = this.hash(id);
+    for (;;) {
+      const v = table[p]!;
+      if (v === 0) return -1;
+      if (ids[v - 1] === id) return v - 1;
+      p = (p + 1) & mask;
+    }
+  }
+}
+
 interface Snapshot {
   n: number;
   ids: string[];
   slotOf: Map<string, number>;
+  /** Fast id → slot lookup used by text-score conversion (see IdIndex). */
+  byId: IdIndex;
   dicts: Record<ScalarKey | ArrayKey, Dict>;
   scalar: Record<ScalarKey, Uint32Array>;
   arr: Record<ArrayKey, { off: Uint32Array; codes: Uint32Array }>;
@@ -57,9 +101,14 @@ interface Snapshot {
   rankBase: Float64Array;
   /** 0 when the slot was superseded by the overlay (changed or closed since the snapshot). */
   alive: Uint8Array;
+  /** Facet counts over every open job in the snapshot (queries with no active filter reuse them as-is). */
+  baseCounts: Int32Array[];
   labels: { company: Map<string, string>; source: Map<string, string> };
   builtAt: number;
 }
+
+/** FACET_DEFS position of each facet (the index into counts[x] / extra[x]). */
+const FACET_X = Object.fromEntries(FACET_DEFS.map((f, x) => [f.key, x])) as Record<FacetKey, number>;
 
 interface OverlayJob {
   id: string;
@@ -111,16 +160,89 @@ function valuesOf(m: MatchableJob): Record<FacetKey, string[]> {
   };
 }
 
-/** Per-filter evaluators on the snapshot; must cover FILTERS exactly (checked at construction). */
-type SlotTest = (s: Snapshot, i: number) => boolean;
-interface Compiled {
-  facet: FacetKey | null;
-  test: SlotTest;
-}
+/**
+ * Per-filter evaluators on the snapshot; must cover FILTERS exactly (checked at construction).
+ * Flat data descriptors (no per-request closures): the hot loops below stay monomorphic, which is
+ * ~3× faster than calling freshly-created closures once per job per filter (see applyFilter).
+ */
+type Compiled =
+  | { facet: FacetKey | null; kind: 0; col: Uint32Array; mask: Uint8Array }
+  | { facet: FacetKey | null; kind: 1; off: Uint32Array; codes: Uint32Array; mask: Uint8Array }
+  | { facet: FacetKey | null; kind: 2; official: Uint8Array }
+  | { facet: FacetKey | null; kind: 3; postedMs: Float64Array; cutoff: number }
+  | { facet: FacetKey | null; kind: 4; salary: Float64Array; min: number }
+  | { facet: FacetKey | null; kind: 5; expMin: Float64Array; expMax: Float64Array; e: number };
 
-function anyAllowed(a: { off: Uint32Array; codes: Uint32Array }, i: number, allowed: Uint8Array): boolean {
-  for (let k = a.off[i]!; k < a.off[i + 1]!; k++) if (allowed[a.codes[k]!]) return true;
-  return false;
+/**
+ * Apply one filter to the per-slot state array (0 = excluded, 1 = passes everything so far, 2 + f =
+ * fails only facet f's own filter). `own` = 2 + facet index for facet filters, 0 for global filters:
+ * a global failure excludes the slot, a facet failure records the facet (or excludes on a second one).
+ */
+function applyFilter(c: Compiled, st: Uint8Array, n: number, own: number): void {
+  switch (c.kind) {
+    case 0: {
+      const { col, mask } = c;
+      for (let i = 0; i < n; i++) {
+        const v = st[i]!;
+        if (v === 0 || v === own) continue;
+        if (mask[col[i]!] !== 1) st[i] = v === 1 ? own : 0;
+      }
+      return;
+    }
+    case 1: {
+      const { off, codes, mask } = c;
+      for (let i = 0; i < n; i++) {
+        const v = st[i]!;
+        if (v === 0 || v === own) continue;
+        const end = off[i + 1]!;
+        let ok = 0;
+        for (let y = off[i]!; y < end; y++) {
+          if (mask[codes[y]!] === 1) {
+            ok = 1;
+            break;
+          }
+        }
+        if (ok === 0) st[i] = v === 1 ? own : 0;
+      }
+      return;
+    }
+    case 2: {
+      const { official } = c;
+      for (let i = 0; i < n; i++) {
+        const v = st[i]!;
+        if (v === 0 || v === own) continue;
+        if (official[i] !== 1) st[i] = v === 1 ? own : 0;
+      }
+      return;
+    }
+    case 3: {
+      const { postedMs, cutoff } = c;
+      for (let i = 0; i < n; i++) {
+        const v = st[i]!;
+        if (v === 0 || v === own) continue;
+        if (!(postedMs[i]! >= cutoff)) st[i] = v === 1 ? own : 0;
+      }
+      return;
+    }
+    case 4: {
+      const { salary, min } = c;
+      for (let i = 0; i < n; i++) {
+        const v = st[i]!;
+        if (v === 0 || v === own) continue;
+        if (!(salary[i]! >= min)) st[i] = v === 1 ? own : 0; // NaN (no salary) fails, like SQL NULL
+      }
+      return;
+    }
+    case 5: {
+      const { expMin, expMax, e } = c;
+      for (let i = 0; i < n; i++) {
+        const v = st[i]!;
+        if (v === 0 || v === own) continue;
+        if (expMin[i]! > e || expMax[i]! < e) st[i] = v === 1 ? own : 0; // NaN bounds are open
+      }
+      return;
+    }
+  }
 }
 
 function mask(dict: Dict, values: readonly string[]): Uint8Array {
@@ -153,24 +275,19 @@ function compile(q: SearchQuery, s: Snapshot, now: Date): Compiled[] {
     if (scalar) {
       const m = mask(s.dicts[scalar], (q[f.key] as unknown[]).map(String));
       if (scalar === "mode") m[NULL_CODE] = 0;
-      const col = s.scalar[scalar];
-      out.push({ facet: f.facet, test: (_s, i) => m[col[i]!] === 1 });
+      out.push({ facet: f.facet, kind: 0, col: s.scalar[scalar], mask: m });
     } else if (array) {
       const vals = (q[f.key] as unknown[]).map(String).map((v) => (f.key === "location" && v.toLowerCase() === "remote" ? "Remote" : v));
-      const m = mask(s.dicts[array], vals);
       const col = s.arr[array];
-      out.push({ facet: f.facet, test: (_s, i) => anyAllowed(col, i, m) });
+      out.push({ facet: f.facet, kind: 1, off: col.off, codes: col.codes, mask: mask(s.dicts[array], vals) });
     } else if (f.key === "official") {
-      out.push({ facet: null, test: (ss, i) => ss.official[i] === 1 });
+      out.push({ facet: null, kind: 2, official: s.official });
     } else if (f.key === "posted") {
-      const cutoff = now.getTime() - (POSTED_WITHIN_MS[q.posted] ?? 0);
-      out.push({ facet: null, test: (ss, i) => ss.postedMs[i]! >= cutoff });
+      out.push({ facet: null, kind: 3, postedMs: s.postedMs, cutoff: now.getTime() - (POSTED_WITHIN_MS[q.posted] ?? 0) });
     } else if (f.key === "salaryMin") {
-      const min = q.salaryMin!;
-      out.push({ facet: null, test: (ss, i) => ss.salary[i]! >= min }); // NaN (no salary) fails, like SQL NULL
+      out.push({ facet: null, kind: 4, salary: s.salary, min: q.salaryMin! });
     } else if (f.key === "exp") {
-      const e = q.exp!;
-      out.push({ facet: null, test: (ss, i) => !(ss.expMin[i]! > e) && !(ss.expMax[i]! < e) }); // NaN bounds are open
+      out.push({ facet: null, kind: 5, expMin: s.expMin, expMax: s.expMax, e: q.exp! });
     } else {
       throw new Error(`facet index has no evaluator for filter "${String(f.key)}"`);
     }
@@ -201,6 +318,8 @@ export class FacetIndex {
   private readonly maxOverlay: number;
   /** Slot-aligned scores per (memoised) TextScores object, valid for one snapshot. */
   private readonly converted = new WeakMap<TextScores, { snap: Snapshot; bySlot: Float64Array; byId: Map<string, number> }>();
+  /** Reusable per-slot filter state for search() (see the comment there). */
+  private scratch = new Uint8Array(0);
   builds = 0;
 
   constructor(
@@ -294,10 +413,26 @@ export class FacetIndex {
         offs[k][n] = codeLists[k].length;
         arr[k] = { off: offs[k], codes: Uint32Array.from(codeLists[k]) };
       }
+      const baseCounts: Int32Array[] = FACET_DEFS.map((f) => new Int32Array(dicts[f.key as ScalarKey | ArrayKey].size + 1));
+      for (let x = 0; x < FACET_DEFS.length; x++) {
+        const key = FACET_DEFS[x]!.key;
+        const c = baseCounts[x]!;
+        if ((SCALARS as readonly string[]).includes(key)) {
+          const col = scalar[key as ScalarKey];
+          for (let i = 0; i < n; i++) c[col[i]!]!++;
+          c[NULL_CODE] = 0;
+        } else {
+          const { off, codes } = arr[key as ArrayKey];
+          for (let i = 0; i < n; i++) {
+            for (let y = off[i]!, end = off[i + 1]!; y < end; y++) c[codes[y]!]!++;
+          }
+        }
+      }
       const snap: Snapshot = {
         n,
         ids,
         slotOf,
+        byId: new IdIndex(ids, n),
         dicts,
         scalar,
         arr,
@@ -308,6 +443,7 @@ export class FacetIndex {
         expMax,
         rankBase,
         alive: new Uint8Array(n).fill(1),
+        baseCounts,
         labels: { company: new Map(companies.map((c) => [c.slug, c.name])), source: new Map(sources.map((s) => [s.id, s.name])) },
         builtAt: startedAt,
       };
@@ -379,11 +515,11 @@ export class FacetIndex {
     const s = this.snap;
     if (!s) return null;
     const compiled = compile(q, s, now);
-    const global = compiled.filter((c) => c.facet === null);
-    const facetFilters = compiled.filter((c) => c.facet !== null);
     const facetIdx = new Map<FacetKey, number>(FACET_DEFS.map((f, k) => [f.key, k]));
-    const counts: Int32Array[] = FACET_DEFS.map((f) => new Int32Array(s.dicts[f.key as ScalarKey | ArrayKey].size + 1));
-    const failIdx = facetFilters.map((c) => facetIdx.get(c.facet!)!);
+    // No active filter, no free-text match and an up-to-date snapshot: every facet just counts all open
+    // jobs, so reuse the counts precomputed at build time instead of re-tallying ~100k slots for nothing.
+    const preCounted = compiled.length === 0 && !scores && this.overlay.size === 0;
+    const counts: Int32Array[] = preCounted ? s.baseCounts : FACET_DEFS.map((f) => new Int32Array(s.dicts[f.key as ScalarKey | ArrayKey].size + 1));
     let textScore: Float64Array | null = null;
     let scoreById: Map<string, number> | null = null;
     if (scores) {
@@ -391,10 +527,15 @@ export class FacetIndex {
       if (!conv || conv.snap !== s) {
         const bySlot = new Float64Array(s.n).fill(NaN);
         const byId = new Map<string, number>(); // only ids outside the snapshot (new since the last rebuild)
-        for (let x = 0; x < scores.size; x++) {
-          const slot = s.slotOf.get(scores.ids[x]!);
-          if (slot !== undefined) bySlot[slot] = scores.scores[x]!;
-          else byId.set(scores.ids[x]!, scores.scores[x]!);
+        const lookup = s.byId;
+        const hitIds = scores.ids;
+        const hitScores = scores.scores;
+        const size = scores.size;
+        for (let x = 0; x < size; x++) {
+          const id = hitIds[x]!;
+          const slot = lookup.get(id);
+          if (slot >= 0) bySlot[slot] = hitScores[x]!;
+          else byId.set(id, hitScores[x]!);
         }
         conv = { snap: s, bySlot, byId };
         this.converted.set(scores, conv);
@@ -409,76 +550,114 @@ export class FacetIndex {
       const slot = s.slotOf.get(id); // changed job that is also in the snapshot
       return slot !== undefined && !Number.isNaN(textScore![slot]!) ? textScore![slot]! : undefined;
     };
-    // page candidates: sort keys exactly like orderBy() in engine.ts
+    // page candidates: sort keys exactly like orderBy() in engine.ts, held in flat per-slot arrays so the
+    // heap compares plain numbers (no per-candidate closures).
     const sort: SortBy = q.sort;
     const k = page.offset + page.limit;
     const top = new TopK(k);
-    const overlayJobs: OverlayJob[] = [];
-    const key1 = (slot: number): number => {
-      if (slot < 0) {
-        const o = overlayJobs[-1 - slot]!;
-        if (sort === "newest") return o.postedMs;
-        if (sort === "salary") return Number.isNaN(o.salary) ? -Infinity : o.salary;
-        return scores ? overlayScore(o.id)! : o.rankBase;
-      }
-      if (sort === "newest") return s.postedMs[slot]!;
-      if (sort === "salary") return Number.isNaN(s.salary[slot]!) ? -Infinity : s.salary[slot]!;
-      return textScore ? textScore[slot]! : s.rankBase[slot]!;
-    };
-    const key2 = (slot: number): number => (sort === "salary" ? (slot < 0 ? overlayJobs[-1 - slot]!.rankBase : s.rankBase[slot]!) : 0);
-    const idOf = (slot: number): string => (slot < 0 ? overlayJobs[-1 - slot]!.id : s.ids[slot]!);
-    const better = (a: number, b: number): boolean => {
-      const a1 = key1(a);
-      const b1 = key1(b);
-      if (a1 !== b1) return a1 > b1;
-      const a2 = key2(a);
-      const b2 = key2(b);
-      if (a2 !== b2) return a2 > b2;
-      return idOf(a) < idOf(b);
-    };
+    let k1: Float64Array;
+    let k2: Float64Array | null = null;
+    if (sort === "newest") k1 = s.postedMs;
+    else if (sort === "salary") {
+      const sal = s.salary;
+      const derived = new Float64Array(s.n);
+      for (let i = 0; i < s.n; i++) derived[i] = Number.isNaN(sal[i]!) ? -Infinity : sal[i]!; // NULL salary sorts last
+      k1 = derived;
+      k2 = s.rankBase;
+    } else k1 = textScore ?? s.rankBase;
+    const keys: SortKeys = { k1, k2, ids: s.ids, ov1: [], ov2: [], ovIds: [] };
 
     // Pass 1 — per slot: 0 = excluded, 1 = passes every filter, 2 + f = fails only facet f's own filter.
-    const state = new Uint8Array(s.n);
-    let total = 0;
-    outer: for (let i = 0; i < s.n; i++) {
-      if (s.alive[i] === 0) continue;
-      if (textScore && Number.isNaN(textScore[i]!)) continue;
-      for (const g of global) if (!g.test(s, i)) continue outer;
-      let fails = 0;
-      let failed = -1;
-      for (let f = 0; f < facetFilters.length; f++) {
-        if (!facetFilters[f]!.test(s, i)) {
-          if (++fails > 1) continue outer;
-          failed = failIdx[f]!;
-        }
-      }
-      if (fails === 0) {
-        state[i] = 1;
-        total++;
-        if (k > 0) top.offer(i, better);
-      } else {
-        state[i] = 2 + failed;
-      }
+    // Reuses a scratch buffer: from here to the return everything is synchronous (no awaits), so concurrent
+    // searches cannot observe each other's state.
+    const n = s.n;
+    let state = this.scratch;
+    if (state.length < n) state = this.scratch = new Uint8Array(n);
+    if (textScore) {
+      const alive = s.alive;
+      const ts = textScore;
+      for (let i = 0; i < n; i++) state[i] = alive[i] === 1 && !Number.isNaN(ts[i]!) ? 1 : 0;
+    } else {
+      state.set(s.alive.subarray(0, n), 0);
     }
-    // Pass 2 — column-major counting: one tight loop per facet over its typed arrays.
-    FACET_DEFS.forEach((f, x) => {
-      const c = counts[x]!;
-      const own = 2 + x;
-      if ((SCALARS as readonly string[]).includes(f.key)) {
-        const col = s.scalar[f.key as ScalarKey];
-        for (let i = 0; i < s.n; i++) {
-          const st = state[i]!;
-          if (st === 1 || st === own) c[col[i]!]!++;
-        }
-        c[NULL_CODE] = 0;
-      } else {
-        const { off, codes } = s.arr[f.key as ArrayKey];
-        for (let i = 0; i < s.n; i++) {
-          const st = state[i]!;
-          if (st === 1 || st === own) for (let y = off[i]!, end = off[i + 1]!; y < end; y++) c[codes[y]!]!++;
+    for (const c of compiled) applyFilter(c, state, n, c.facet === null ? 0 : 2 + facetIdx.get(c.facet)!);
+    let total = 0;
+    if (k > 0) {
+      for (let i = 0; i < n; i++) {
+        if (state[i] === 1) {
+          total++;
+          top.offer(i, keys);
         }
       }
-    });
+    } else {
+      for (let i = 0; i < n; i++) if (state[i] === 1) total++;
+    }
+    // Pass 2 — tally all facets in one pass over the state array (skipped when preCounted):
+    // a slot passing every filter counts for every facet; a slot failing only facet x counts for x alone.
+    if (!preCounted) {
+      const st = state;
+      const sc = s.scalar;
+      const ar = s.arr;
+      const cT = counts[FACET_X.type]!,
+        cL = counts[FACET_X.level]!,
+        cM = counts[FACET_X.mode]!,
+        cC = counts[FACET_X.category]!,
+        cCo = counts[FACET_X.company]!;
+      const cLoc = counts[FACET_X.location]!,
+        cCt = counts[FACET_X.ctype]!,
+        cSk = counts[FACET_X.skills]!,
+        cB = counts[FACET_X.batch]!,
+        cSo = counts[FACET_X.source]!,
+        cTg = counts[FACET_X.tag]!;
+      const colT = sc.type,
+        colL = sc.level,
+        colM = sc.mode,
+        colC = sc.category,
+        colCo = sc.company;
+      const aLoc = ar.location,
+        aCt = ar.ctype,
+        aSk = ar.skills,
+        aB = ar.batch,
+        aSo = ar.source,
+        aTg = ar.tag;
+      for (let i = 0; i < n; i++) {
+        const v = st[i]!;
+        if (v === 0) continue;
+        if (v === 1) {
+          cT[colT[i]!]!++;
+          cL[colL[i]!]!++;
+          cM[colM[i]!]!++;
+          cC[colC[i]!]!++;
+          cCo[colCo[i]!]!++;
+          for (let y = aLoc.off[i]!, e = aLoc.off[i + 1]!; y < e; y++) cLoc[aLoc.codes[y]!]!++;
+          for (let y = aCt.off[i]!, e = aCt.off[i + 1]!; y < e; y++) cCt[aCt.codes[y]!]!++;
+          for (let y = aSk.off[i]!, e = aSk.off[i + 1]!; y < e; y++) cSk[aSk.codes[y]!]!++;
+          for (let y = aB.off[i]!, e = aB.off[i + 1]!; y < e; y++) cB[aB.codes[y]!]!++;
+          for (let y = aSo.off[i]!, e = aSo.off[i + 1]!; y < e; y++) cSo[aSo.codes[y]!]!++;
+          for (let y = aTg.off[i]!, e = aTg.off[i + 1]!; y < e; y++) cTg[aTg.codes[y]!]!++;
+          continue;
+        }
+        const x = v - 2;
+        if (x === FACET_X.location) {
+          for (let y = aLoc.off[i]!, e = aLoc.off[i + 1]!; y < e; y++) cLoc[aLoc.codes[y]!]!++;
+        } else if (x === FACET_X.ctype) {
+          for (let y = aCt.off[i]!, e = aCt.off[i + 1]!; y < e; y++) cCt[aCt.codes[y]!]!++;
+        } else if (x === FACET_X.skills) {
+          for (let y = aSk.off[i]!, e = aSk.off[i + 1]!; y < e; y++) cSk[aSk.codes[y]!]!++;
+        } else if (x === FACET_X.batch) {
+          for (let y = aB.off[i]!, e = aB.off[i + 1]!; y < e; y++) cB[aB.codes[y]!]!++;
+        } else if (x === FACET_X.source) {
+          for (let y = aSo.off[i]!, e = aSo.off[i + 1]!; y < e; y++) cSo[aSo.codes[y]!]!++;
+        } else if (x === FACET_X.tag) {
+          for (let y = aTg.off[i]!, e = aTg.off[i + 1]!; y < e; y++) cTg[aTg.codes[y]!]!++;
+        } else if (x === FACET_X.type) cT[colT[i]!]!++;
+        else if (x === FACET_X.level) cL[colL[i]!]!++;
+        else if (x === FACET_X.mode) cM[colM[i]!]!++;
+        else if (x === FACET_X.category) cC[colC[i]!]!++;
+        else cCo[colCo[i]!]!++;
+      }
+      cM[NULL_CODE] = 0;
+    }
 
     // Overlay (changed since the snapshot): same logic with the JS predicates.
     const extra = FACET_DEFS.map(() => new Map<string, number>());
@@ -493,14 +672,19 @@ export class FacetIndex {
       const targets = failing.length === 0 ? FACET_DEFS.map((_, x) => x) : [facetIdx.get(failing[0]!.facet!)!];
       if (failing.length === 0) {
         total++;
-        overlayJobs.push(job);
-        if (k > 0) top.offer(-overlayJobs.length, better);
+        keys.ovIds.push(job.id);
+        keys.ov1.push(
+          sort === "newest" ? job.postedMs : sort === "salary" ? (Number.isNaN(job.salary) ? -Infinity : job.salary) : scores ? overlayScore(id)! : job.rankBase,
+        );
+        if (sort === "salary") keys.ov2.push(job.rankBase);
+        if (k > 0) top.offer(-keys.ovIds.length, keys);
       }
       for (const x of targets) for (const v of job.values[FACET_DEFS[x]!.key]) extra[x]!.set(v, (extra[x]!.get(v) ?? 0) + 1);
     }
 
     const facets = {} as Record<FacetKey, FacetBucket[]>;
-    FACET_DEFS.forEach((f, x) => {
+    for (let x = 0; x < FACET_DEFS.length; x++) {
+      const f = FACET_DEFS[x]!;
       const dict = s.dicts[f.key as ScalarKey | ArrayKey];
       const merged = new Map<string, number>(extra[x]);
       const c = counts[x]!;
@@ -513,48 +697,78 @@ export class FacetIndex {
       const kept = f.top === null ? all : all.filter((e, idx) => idx < f.top! || selected.has(e[0]));
       const labels = f.labelJoin === "companies" ? s.labels.company : f.labelJoin === "sources" ? s.labels.source : null;
       facets[f.key] = toBuckets(f, kept.map(([value, count]) => ({ value, count, label: labels?.get(value) ?? null })), q);
-    });
+    }
     const pageIds = top
-      .sorted(better)
+      .sorted(keys)
       .slice(page.offset, page.offset + page.limit)
-      .map(idOf);
+      .map((slot) => (slot < 0 ? keys.ovIds[-1 - slot]! : s.ids[slot]!));
     return { facets: facets as Facets, total, pageIds };
   }
+}
+
+/** Sort keys for page selection: snapshot slots index k1/k2/ids, overlay jobs (negative slots) index the ov* arrays. */
+interface SortKeys {
+  k1: Float64Array;
+  /** Secondary key (rank_base for salary sort), or null. */
+  k2: Float64Array | null;
+  ids: string[];
+  ov1: number[];
+  ov2: number[];
+  ovIds: string[];
+}
+
+/** True when candidate `a` ranks before `b` (primary key DESC, optional secondary DESC, id COLLATE "C" ASC). */
+function slotBetter(a: number, b: number, keys: SortKeys): boolean {
+  const a1 = a < 0 ? keys.ov1[-1 - a]! : keys.k1[a]!;
+  const b1 = b < 0 ? keys.ov1[-1 - b]! : keys.k1[b]!;
+  if (a1 !== b1) return a1 > b1;
+  const k2 = keys.k2;
+  if (k2 !== null) {
+    const a2 = a < 0 ? keys.ov2[-1 - a]! : k2[a]!;
+    const b2 = b < 0 ? keys.ov2[-1 - b]! : k2[b]!;
+    if (a2 !== b2) return a2 > b2;
+  }
+  return (a < 0 ? keys.ovIds[-1 - a]! : keys.ids[a]!) < (b < 0 ? keys.ovIds[-1 - b]! : keys.ids[b]!);
 }
 
 /** Bounded selection of the k best candidates (binary heap with the worst on top). */
 class TopK {
   private readonly heap: number[] = [];
   constructor(private readonly k: number) {}
-  offer(x: number, better: (a: number, b: number) => boolean): void {
+  offer(x: number, keys: SortKeys): void {
     const h = this.heap;
-    if (h.length < this.k) {
+    const k = this.k;
+    if (h.length < k) {
       h.push(x);
       let i = h.length - 1;
       while (i > 0) {
         const p = (i - 1) >> 1;
-        if (!better(h[p]!, h[i]!)) break; // parent must be worse than child
-        [h[p], h[i]] = [h[i]!, h[p]!];
+        if (!slotBetter(h[p]!, h[i]!, keys)) break; // parent must be worse than child
+        const t = h[p]!;
+        h[p] = h[i]!;
+        h[i] = t;
         i = p;
       }
       return;
     }
-    if (!better(x, h[0]!)) return;
+    if (!slotBetter(x, h[0]!, keys)) return;
     h[0] = x;
     let i = 0;
     for (;;) {
       const l = 2 * i + 1;
       const r = l + 1;
       let worst = i;
-      if (l < h.length && better(h[worst]!, h[l]!)) worst = l;
-      if (r < h.length && better(h[worst]!, h[r]!)) worst = r;
+      if (l < h.length && slotBetter(h[worst]!, h[l]!, keys)) worst = l;
+      if (r < h.length && slotBetter(h[worst]!, h[r]!, keys)) worst = r;
       if (worst === i) break;
-      [h[worst], h[i]] = [h[i]!, h[worst]!];
+      const t = h[worst]!;
+      h[worst] = h[i]!;
+      h[i] = t;
       i = worst;
     }
   }
-  sorted(better: (a: number, b: number) => boolean): number[] {
-    return [...this.heap].sort((a, b) => (better(a, b) ? -1 : better(b, a) ? 1 : 0));
+  sorted(keys: SortKeys): number[] {
+    return [...this.heap].sort((a, b) => (slotBetter(a, b, keys) ? -1 : slotBetter(b, a, keys) ? 1 : 0));
   }
 }
 
@@ -564,15 +778,22 @@ export async function textScores(db: Executor, text: TextMatch): Promise<TextSco
   if (!cond) return null;
   const [row] = await db.queryIndexed<{ s: string | null }>(sql`
     SELECT string_agg(j.id || ' ' || (${relevanceScore(text)})::text, ',') AS s FROM jobs j WHERE j.status = 'open' AND ${cond}`);
-  if (!row?.s) return { ids: [], scores: new Float64Array(0), size: 0 };
-  const pairs = row.s.split(",");
-  const ids = new Array<string>(pairs.length);
-  const scores = new Float64Array(pairs.length);
-  for (let x = 0; x < pairs.length; x++) {
-    const pair = pairs[x]!;
-    const sp = pair.indexOf(" ");
-    ids[x] = pair.slice(0, sp);
-    scores[x] = +pair.slice(sp + 1);
+  const str = row?.s;
+  if (!str) return { ids: [], scores: new Float64Array(0), size: 0 };
+  // Format: "<id> <score>,<id> <score>,…". Scanned by index (split() + slice() would allocate two extra
+  // strings per hit; broad searches return tens of thousands of hits).
+  const len = str.length;
+  const ids: string[] = [];
+  const scoreList: number[] = [];
+  let p = 0;
+  while (p < len) {
+    const sp = str.indexOf(" ", p);
+    if (sp < 0) break;
+    let e = sp + 1;
+    while (e < len && str.charCodeAt(e) !== 44) e++; // ','
+    ids.push(str.slice(p, sp));
+    scoreList.push(+str.slice(sp + 1, e));
+    p = e + 1;
   }
-  return { ids, scores, size: pairs.length };
+  return { ids, scores: Float64Array.from(scoreList), size: ids.length };
 }

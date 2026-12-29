@@ -80,7 +80,7 @@ Yulu | yulu.bike | startup product | Bengaluru, IN | in | -
 Porter | porter.in | unicorn product | Bengaluru, IN | in p1 | - | SmartShift Logistics
 Delhivery | delhivery.com | unicorn product | Gurugram, IN | in p1 | -
 Shiprocket | shiprocket.in | unicorn product | New Delhi, IN | in | - | Bigfoot Retail Solutions
-Xpressbees | xpressbees.com | unicorn startup | Pune, IN | in | -
+Xpressbees | xpressbees.com | unicorn startup | Pune, IN | in | cu:https://www.xpressbees.com/careers
 Ecom Express | ecomexpress.in | startup | Gurugram, IN | in | -
 Shadowfax | shadowfax.in | startup product | Bengaluru, IN | in | -
 BlackBuck | blackbuck.com | unicorn product | Bengaluru, IN | in | - | Zinka Logistics

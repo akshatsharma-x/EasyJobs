@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { geistMono, geistSans } from "@/lib/fonts";
+import { geistSans } from "@/lib/fonts";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning className={geistSans.variable}>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
         <Providers>
           <a

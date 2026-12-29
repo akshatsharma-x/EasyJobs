@@ -126,7 +126,7 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Use “Report” on any job page to flag a closed, duplicate or suspicious listing. Never pay anyone to apply for a job.
         </p>
-        <Link href="/jobs" className="mt-4 inline-flex text-sm font-medium text-brand-text hover:underline">
+        <Link href="/jobs" prefetch={false} className="mt-4 inline-flex text-sm font-medium text-brand-text hover:underline">
           Start searching →
         </Link>
       </section>

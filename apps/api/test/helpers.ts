@@ -1,6 +1,6 @@
 import { createRepository, type Repository } from "@easyjobs/db";
 import { generateSeedJobs } from "@easyjobs/db/seed";
-import { createTestDb, TEST_NOW, type TestDb } from "@easyjobs/db/testing";
+import { createTestDb, type TestDb } from "@easyjobs/db/testing";
 import { createApp, type ApiApp } from "../src/app";
 import { startEventBus } from "../src/bus";
 import { loadConfig, type ApiConfig } from "../src/config";
@@ -36,8 +36,11 @@ export async function startTestApi(repo: Repository, config: ApiConfig): Promise
 export async function seededRepo(count = 400): Promise<{ t: TestDb; repo: Repository }> {
   const t = await createTestDb();
   const repo = createRepository(t.db);
-  const jobs = generateSeedJobs({ count, seed: 11, now: TEST_NOW });
-  for (let i = 0; i < jobs.length; i += 250) await repo.upsertJobs(jobs.slice(i, i + 250), { now: TEST_NOW });
+  // Seed relative to the real clock: the HTTP API evaluates date filters such as `posted=7d` against Date.now(),
+  // so a frozen seed timestamp would silently empty them once the fixture is more than a week old.
+  const now = new Date();
+  const jobs = generateSeedJobs({ count, seed: 11, now });
+  for (let i = 0; i < jobs.length; i += 250) await repo.upsertJobs(jobs.slice(i, i + 250), { now });
   await repo.warmup();
   return { t, repo };
 }

@@ -22,7 +22,7 @@ function SectionHeading({ id, title, sub, href, cta }: { id?: string; title: str
         {sub && <p className="mt-1.5 text-[15px] text-muted-foreground">{sub}</p>}
       </div>
       {href && (
-        <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+        <Link href={href} prefetch={false} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
           {cta} <ArrowRight className="size-4" />
         </Link>
       )}
@@ -34,7 +34,8 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   const [stats, latest, companies] = await Promise.all([
     api.stats(),
     api.searchJobs({ ...DEFAULT_SEARCH_QUERY, sort: "newest", pageSize: 6 }),
-    api.companies({ pageSize: 24 }),
+    // 12 companies feed the logo marquee (rendered twice for the seamless loop) and the top-companies grid.
+    api.companies({ pageSize: 12 }),
   ]);
   // Top skills for the two feature tiles of the bento.
   const featured = latest.facets.category.filter((b) => b.value !== "other").slice(0, 2);
@@ -72,6 +73,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
                 <Link
                   key={chip.label}
                   href={chip.href}
+                  prefetch={false}
                   className="inline-flex h-8 items-center rounded-full border border-border bg-background/80 px-3.5 text-[13px] font-medium text-foreground/80 backdrop-blur transition-[border-color,color,transform] duration-200 ease-[var(--ease-spring)] hover:-translate-y-px hover:border-border-strong hover:text-foreground active:scale-95"
                 >
                   {chip.label}
@@ -108,12 +110,14 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             </ul>
             <div className="mt-8 flex flex-wrap gap-2">
               <Button asChild size="lg">
-                <Link href="/jobs">
+                <Link href="/jobs" prefetch={false}>
                   Browse all jobs <ArrowRight className="size-4" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="ghost">
-                <Link href="/about">How it works</Link>
+                <Link href="/about" prefetch={false}>
+                  How it works
+                </Link>
               </Button>
             </div>
           </div>
@@ -127,7 +131,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 
         <section aria-labelledby="top-companies-h">
           <SectionHeading id="top-companies-h" title="Top companies hiring" sub="Big tech, unicorns, GCCs and Indian IT — straight from their career sites." href="/companies" cta="All companies" />
-          <TopCompanies companies={companies.data.slice(0, 12)} />
+          <TopCompanies companies={companies.data.slice(0, 8)} />
         </section>
 
         <BatchBand buckets={latest.facets.batch} />

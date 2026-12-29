@@ -255,6 +255,14 @@
     "checkedAt": "2026-11-25T23:44:03.648Z"
   },
   {
+    "slug": "blackstone",
+    "name": "Blackstone",
+    "domain": "blackstone.com",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:06.196Z"
+  },
+  {
     "slug": "blusmart",
     "name": "BluSmart",
     "domain": "blu-smart.com",
@@ -1418,6 +1426,14 @@
     "checkedAt": "2026-11-25T23:44:03.806Z"
   },
   {
+    "slug": "honda-motor",
+    "name": "Honda Motor",
+    "domain": "global.honda",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:06.256Z"
+  },
+  {
     "slug": "hyundai-motor",
     "name": "Hyundai Motor",
     "domain": "hyundai.com",
@@ -1828,6 +1844,14 @@
     "checkedAt": "2026-11-25T23:44:03.856Z"
   },
   {
+    "slug": "linde",
+    "name": "Linde",
+    "domain": "linde.com",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:06.256Z"
+  },
+  {
     "slug": "loco",
     "name": "Loco",
     "domain": "loco.com",
@@ -1967,7 +1991,7 @@
     "slug": "morgan-stanley",
     "name": "Morgan Stanley",
     "domain": "morganstanley.com",
-    "reason": "eightfold:blocked, custom:error",
+    "reason": "eightfold:blocked, custom:blocked",
     "tried": [
       {
         "ats": "eightfold",
@@ -1980,11 +2004,11 @@
         "ats": "custom",
         "token": "https://www.morganstanley.com/people-opportunities/students-graduates",
         "via": "previous",
-        "status": "error",
-        "detail": "error: network: The operation was aborted due to timeout"
+        "status": "blocked",
+        "detail": "blocked: robots.txt disallows the endpoint"
       }
     ],
-    "checkedAt": "2026-11-25T23:45:16.149Z"
+    "checkedAt": "2026-12-28T07:16:07.701Z"
   },
   {
     "slug": "mudrex",
@@ -2032,7 +2056,7 @@
     "domain": "nestle.com",
     "reason": "no ATS board or careers page found",
     "tried": [],
-    "checkedAt": "2026-11-25T23:44:03.885Z"
+    "checkedAt": "2026-12-28T07:16:07.701Z"
   },
   {
     "slug": "netcore-cloud",
@@ -2072,6 +2096,14 @@
     "reason": "no ATS board or careers page found",
     "tried": [],
     "checkedAt": "2026-11-25T23:44:03.888Z"
+  },
+  {
+    "slug": "nissan-motor",
+    "name": "Nissan Motor",
+    "domain": "nissan-global.com",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:07.701Z"
   },
   {
     "slug": "noise",
@@ -2208,6 +2240,14 @@
     "checkedAt": "2026-11-25T23:44:04.269Z"
   },
   {
+    "slug": "panasonic",
+    "name": "Panasonic",
+    "domain": "panasonic.com",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:07.760Z"
+  },
+  {
     "slug": "park",
     "name": "Park+",
     "domain": "parkplus.io",
@@ -2316,7 +2356,15 @@
         "detail": "www.pgcareers.com is not pg.com"
       }
     ],
-    "checkedAt": "2026-11-25T23:44:11.094Z"
+    "checkedAt": "2026-12-28T07:16:07.831Z"
+  },
+  {
+    "slug": "prologis",
+    "name": "Prologis",
+    "domain": "prologis.com",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:07.831Z"
   },
   {
     "slug": "publicis-sapient",
@@ -2450,6 +2498,14 @@
     "reason": "no ATS board or careers page found",
     "tried": [],
     "checkedAt": "2026-11-25T23:44:11.111Z"
+  },
+  {
+    "slug": "regeneron",
+    "name": "Regeneron",
+    "domain": "regeneron.com",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:07.831Z"
   },
   {
     "slug": "relx",
@@ -3052,6 +3108,14 @@
     "reason": "no ATS board or careers page found",
     "tried": [],
     "checkedAt": "2026-11-25T23:44:53.633Z"
+  },
+  {
+    "slug": "vertex-pharmaceuticals",
+    "name": "Vertex Pharmaceuticals",
+    "domain": "vrtx.com",
+    "reason": "no ATS board or careers page found",
+    "tried": [],
+    "checkedAt": "2026-12-28T07:16:09.061Z"
   },
   {
     "slug": "visteon",

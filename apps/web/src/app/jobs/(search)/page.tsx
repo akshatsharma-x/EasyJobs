@@ -4,6 +4,7 @@ import { HydrationBoundary } from "@tanstack/react-query";
 import { parseSearchQuery } from "@easyjobs/contract";
 import { SearchView } from "@/components/jobs/search-view";
 import { SearchSkeleton } from "@/components/jobs/search-skeleton";
+import { DataProviders } from "@/components/data-providers";
 import { prefetchSearch } from "@/lib/server/prefetch";
 import { searchTitle } from "@/lib/seo-titles";
 
@@ -25,11 +26,13 @@ export default async function JobsPage({ searchParams }: Props): Promise<React.J
   const selected = typeof sp.job === "string" ? sp.job : null;
   const state = await prefetchSearch(query, selected);
   return (
-    <HydrationBoundary state={state}>
-      <h1 className="sr-only">{searchTitle(query)}</h1>
-      <Suspense fallback={<SearchSkeleton />}>
-        <SearchView basePath="/jobs" />
-      </Suspense>
-    </HydrationBoundary>
+    <DataProviders>
+      <HydrationBoundary state={state}>
+        <h1 className="sr-only">{searchTitle(query)}</h1>
+        <Suspense fallback={<SearchSkeleton />}>
+          <SearchView basePath="/jobs" />
+        </Suspense>
+      </HydrationBoundary>
+    </DataProviders>
   );
 }

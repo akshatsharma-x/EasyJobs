@@ -105,7 +105,7 @@ Cummins | cummins.com | mnc gcc | Columbus, US | in | -
 3M | 3m.com | mnc gcc | Saint Paul, US | in | wd:https://3m.wd1.myworkdayjobs.com/Search
 Dow | dow.com | mnc gcc | Midland, US | in | -
 DuPont | dupont.com | mnc | Wilmington, US | in | -
-BASF | basf.com | mnc gcc | Ludwigshafen, DE | in | -
+BASF | basf.com | mnc gcc | Ludwigshafen, DE | in | sf:https://basf.jobs/ url:https://basf.jobs/search/
 Bayer | bayer.com | mnc gcc | Leverkusen, DE | in | -
 Ecolab | ecolab.com | mnc gcc | Saint Paul, US | in | wd:https://ecolab.wd1.myworkdayjobs.com/Ecolab_External
 Cargill | cargill.com | mnc gcc | Minneapolis, US | in | -
@@ -123,7 +123,7 @@ Shell | shell.com | mnc gcc | London, GB | in p1 | wd:https://shell.wd3.myworkda
 BP | bp.com | mnc gcc | London, GB | in | wd:https://bpinternational.wd3.myworkdayjobs.com/bpCareers
 ExxonMobil | exxonmobil.com | mnc gcc | Spring, US | in | - | Exxon Mobil
 Chevron | chevron.com | mnc gcc | Houston, US | in | wd:https://chevron.wd5.myworkdayjobs.com/jobs
-TotalEnergies | totalenergies.com | mnc | Paris, FR | in | -
+TotalEnergies | totalenergies.com | mnc | Paris, FR | in | av:https://jobs.totalenergies.com/careers url:https://jobs.totalenergies.com/careers
 SLB | slb.com | mnc gcc | Houston, US | in | - | Schlumberger
 Baker Hughes | bakerhughes.com | mnc gcc | Houston, US | in | wd:https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes
 Halliburton | halliburton.com | mnc | Houston, US | in | -
@@ -139,7 +139,7 @@ Amadeus | amadeus.com | mnc gcc product | Madrid, ES | in | -
 Sabre | sabre.com | mnc gcc product | Southlake, US | in | wd:https://sabre.wd1.myworkdayjobs.com/SabreJobs
 United Airlines | united.com | mnc gcc | Chicago, US | in | - | United Airlines Business Services
 American Airlines | aa.com | mnc gcc | Fort Worth, US | in | -
-Delta Air Lines | delta.com | mnc gcc | Atlanta, US | in | - | Delta Tech Hub
+Delta Air Lines | delta.com | mnc gcc | Atlanta, US | in | cu:https://www.delta.com/us/en/careers/overview | Delta Tech Hub
 Lufthansa Group | lufthansagroup.com | mnc gcc | Cologne, DE | in | - | Lufthansa
 Emirates Group | emiratesgroupcareers.com | mnc | Dubai, AE | in | - | Emirates
 # ── Media, telecom & services ──

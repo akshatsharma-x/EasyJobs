@@ -11,6 +11,7 @@ export function TopCompanies({ companies }: { companies: CompanySummary[] }): Re
         <li key={c.slug}>
           <Link
             href={`/companies/${c.slug}`}
+            prefetch={false}
             className="group flex h-full items-center gap-3 rounded-2xl border border-border bg-card p-3.5 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
           >
             <CompanyLogo company={{ name: c.name, domain: c.domain, logoUrl: c.logoUrl }} size={40} defer />

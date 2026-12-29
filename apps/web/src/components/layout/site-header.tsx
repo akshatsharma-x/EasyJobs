@@ -6,7 +6,7 @@ export function SiteHeader(): React.JSX.Element {
   return (
     <header className="glass sticky top-0 z-40 border-b border-border">
       <HeaderContainer>
-        <Link href="/" aria-label="EasyJobs home" className="rounded-lg">
+        <Link href="/" prefetch={false} aria-label="EasyJobs home" className="rounded-lg">
           <Wordmark />
         </Link>
         <NavLinks />

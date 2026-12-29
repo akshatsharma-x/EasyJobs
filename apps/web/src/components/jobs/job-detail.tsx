@@ -35,6 +35,7 @@ export function JobTitleBlock({
       <div className={cn("min-w-0 flex-1", size === "md" && "pr-8")}>
         <Link
           href={`/companies/${job.company.slug}`}
+          prefetch={false}
           className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           {job.company.name}

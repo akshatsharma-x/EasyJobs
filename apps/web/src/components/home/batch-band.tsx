@@ -27,6 +27,7 @@ export function BatchBand({ buckets }: { buckets: FacetBucket[] }): React.JSX.El
             <li key={y}>
               <Link
                 href={jobsHref({ batch: [y] })}
+                prefetch={false}
                 className="group flex w-full flex-col items-start rounded-2xl border border-border bg-card px-5 py-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md sm:w-40"
               >
                 <span className="font-mono text-[26px] font-semibold tracking-tight tabular sm:text-[30px]">{y}</span>

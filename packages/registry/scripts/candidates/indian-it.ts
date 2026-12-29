@@ -71,7 +71,7 @@ Intellect Design Arena | intellectdesign.com | indian_it product fintech | Chenn
 Newgen Software | newgensoft.com | indian_it product | Noida, IN | in | -
 Ramco Systems | ramco.com | indian_it product | Chennai, IN | in | -
 Nucleus Software | nucleussoftware.com | indian_it product fintech | Noida, IN | in | -
-3i Infotech | 3i-infotech.com | indian_it service | Mumbai, IN | in | -
+3i Infotech | 3i-infotech.com | indian_it service | Mumbai, IN | in | cu:https://www.3i-infotech.com/careers/
 Mastech Digital | mastechdigital.com | service | Pittsburgh, US | in | -
 Infogain | infogain.com | service | Los Gatos, US | in | -
 GlobalLogic | globallogic.com | mnc service | San Jose, US | in p1 | - | GlobalLogic India

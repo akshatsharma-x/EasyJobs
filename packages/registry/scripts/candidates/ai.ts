@@ -41,7 +41,7 @@ Factory | factory.ai | ai startup | San Francisco, US | - | - | Factory AI
 Lovable | lovable.dev | ai unicorn product | Stockholm, SE | - | -
 StackBlitz | stackblitz.com | ai startup product | San Francisco, US | remote | - | Bolt.new
 Tabnine | tabnine.com | ai startup product | Tel Aviv, IL | - | -
-Qodo | qodo.ai | ai startup product | Tel Aviv, IL | - | - | CodiumAI
+Qodo | qodo.ai | ai startup product | Tel Aviv, IL | - | cu:https://www.qodo.ai/careers/ | CodiumAI
 Glean | glean.com | ai unicorn product | Palo Alto, US | in p1 | gh:gleanwork
 Harvey | harvey.ai | ai unicorn product | San Francisco, US | - | ab:harvey
 Sierra | sierra.ai | ai unicorn product | San Francisco, US | - | ab:sierra

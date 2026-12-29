@@ -1748,6 +1748,16 @@
    "200 https://www.arm.com/careers → https://careers.arm.com/"
   ]
  },
+ "arthur-j-gallagher": {
+  "slug": "arthur-j-gallagher",
+  "at": "2026-12-28T07:15:20.128Z",
+  "status": "none",
+  "proposals": [],
+  "careersUrl": "https://www.ajg.com/careers",
+  "pages": [
+   "200 https://www.ajg.com/careers"
+  ]
+ },
  "articulate": {
   "slug": "articulate",
   "at": "2026-11-25T22:55:11.305Z",
@@ -1866,6 +1876,19 @@
   "pages": [
    "404 https://www.asianpaints.com/careers",
    "200 https://careers.asianpaints.com/"
+  ]
+ },
+ "asml": {
+  "slug": "asml",
+  "at": "2026-12-28T07:15:26.237Z",
+  "status": "none",
+  "proposals": [],
+  "careersUrl": "https://www.asml.com/en/careers",
+  "pages": [
+   "200 https://www.asml.com/careers → https://www.asml.com/en/careers",
+   "200 https://www.asml.com/en/careers/find-your-job",
+   "200 https://www.asml.com/en/careers/interview-tips",
+   "200 https://www.asml.com/en/careers/working-at-asml"
   ]
  },
  "assemblyai": {
@@ -2122,6 +2145,19 @@
   "careersUrl": "https://attio.com/careers",
   "pages": [
    "200 https://www.attio.com/careers → https://attio.com/careers"
+  ]
+ },
+ "audi": {
+  "slug": "audi",
+  "at": "2026-12-28T07:15:29.476Z",
+  "status": "none",
+  "proposals": [],
+  "careersUrl": "https://www.audi.com/en/careers-at-audidriven-by-tech-driven-by-people-17124",
+  "pages": [
+   "200 https://www.audi.com/careers → https://www.audi.com/en/careers-at-audidriven-by-tech-driven-by-people-17124",
+   "200 https://www.audi.com/en/search",
+   "200 https://careers.audi.com/ → https://careers.audi.com/index.html",
+   "200 https://www.audi.com/en/careers-at-audidriven-by-tech-driven-by-people-17124?set_locale=true → https://www.audi.com/en/careers-at-audidriven-by-tech-driven-by-people-17124"
   ]
  },
  "augment-code": {
@@ -2680,6 +2716,26 @@
    "200 https://www.airtel.in/careers → https://careers.airtel.com/"
   ]
  },
+ "bhp-group": {
+  "slug": "bhp-group",
+  "at": "2026-12-28T07:15:25.236Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "successfactors",
+    "token": "https://careers.bhp.com/",
+    "via": "detect",
+    "evidence": "stylesheet\" href=\"//rmkcdn.successfactors.com/49d8af2d/b3e937de-9",
+    "score": 25,
+    "at": "2026-12-28T07:15:25.236Z"
+   }
+  ],
+  "careersUrl": "https://careers.bhp.com/",
+  "pages": [
+   "403 https://www.bhp.com/careers",
+   "200 https://careers.bhp.com/"
+  ]
+ },
  "bigbasket": {
   "slug": "bigbasket",
   "at": "2026-11-25T22:35:45.389Z",
@@ -3000,6 +3056,19 @@
    "200 https://careers.blackrock.com/search-jobs",
    "200 https://careers.blackrock.com/who-we-are",
    "200 https://careers.blackrock.com/career-development"
+  ]
+ },
+ "blackstone": {
+  "slug": "blackstone",
+  "at": "2026-12-28T07:15:25.197Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "403 https://www.blackstone.com/careers",
+   "0 https://careers.blackstone.com/ (ENOTFOUND)",
+   "0 https://jobs.blackstone.com/ (ENOTFOUND)",
+   "403 https://www.blackstone.com/jobs"
   ]
  },
  "bland-ai": {
@@ -6589,6 +6658,28 @@
    "404 https://www.danaher.com/careers",
    "0 https://careers.danaher.com/ (ENOTFOUND)",
    "200 https://jobs.danaher.com/ → https://jobs.danaher.com/global/en"
+  ]
+ },
+ "danone": {
+  "slug": "danone",
+  "at": "2026-12-28T07:15:27.250Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "avature",
+    "token": "https://careers.danone.com/",
+    "via": "detect",
+    "evidence": "https://danonechina.avature.cn/en_US/careers/Se",
+    "score": 6,
+    "at": "2026-12-28T07:15:27.250Z"
+   }
+  ],
+  "careersUrl": "https://careers.danone.com/en-global/jobs.html?utm_source=corporate",
+  "pages": [
+   "200 https://www.danone.com/careers → https://www.danone.com/careers.html",
+   "200 https://careers.danone.com/en-global/jobs.html?utm_source=corporate",
+   "200 https://careers.danone.com/en-global/jobs.html?regionselect=regionselect&utm_source=corporate",
+   "200 https://careers.danone.com/en-global/stories.html?utm_source=corporate"
   ]
  },
  "darktrace": {
@@ -10454,6 +10545,25 @@
    "200 https://www.getyourguide.careers/privacy-policy"
   ]
  },
+ "gilead-sciences": {
+  "slug": "gilead-sciences",
+  "at": "2026-12-28T07:15:21.823Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "workday",
+    "token": "https://gilead.wd1.myworkdayjobs.com/gileadcareers",
+    "via": "detect",
+    "evidence": "stination\":\"https://gilead.wd1.myworkdayjobs.com/gileadcareers\",\"intendedAudience\"",
+    "score": 60,
+    "at": "2026-12-28T07:15:21.823Z"
+   }
+  ],
+  "careersUrl": "https://www.gilead.com/careers",
+  "pages": [
+   "200 https://www.gilead.com/careers"
+  ]
+ },
  "ginkgo-bioworks": {
   "slug": "ginkgo-bioworks",
   "at": "2026-11-25T22:41:11.350Z",
@@ -11943,6 +12053,34 @@
    "200 https://www.hippocraticai.com/careers → https://hippocraticai.com/careers/"
   ]
  },
+ "hitachi": {
+  "slug": "hitachi",
+  "at": "2026-12-28T07:15:27.054Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "workday",
+    "token": "https://hitachi.wd1.myworkdayjobs.com/hitachi",
+    "via": "detect",
+    "evidence": "\"applyURL\":\"https://hitachi.wd1.myworkdayjobs.com/hitachi/job/Chennai-Tamil-Nadu-",
+    "score": 60,
+    "at": "2026-12-28T07:15:27.054Z"
+   },
+   {
+    "ats": "smartrecruiters",
+    "token": "HitachiSolutions",
+    "via": "detect",
+    "evidence": "\"applyURL\":\"https://jobs.smartrecruiters.com/HitachiSolutions/744000169072759?oga",
+    "score": 10,
+    "at": "2026-12-28T07:15:27.054Z"
+   }
+  ],
+  "careersUrl": "https://careers.hitachi.com/",
+  "pages": [
+   "404 https://www.hitachi.com/careers",
+   "200 https://careers.hitachi.com/"
+  ]
+ },
  "hive-ai": {
   "slug": "hive-ai",
   "at": "2026-11-25T22:42:36.091Z",
@@ -11970,6 +12108,19 @@
   "careersUrl": "https://www.homelane.com/careers",
   "pages": [
    "200 https://www.homelane.com/careers"
+  ]
+ },
+ "honda-motor": {
+  "slug": "honda-motor",
+  "at": "2026-12-28T07:15:32.794Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "0 https://www.global.honda/careers (ENOTFOUND)",
+   "0 https://careers.global.honda/ (ENOTFOUND)",
+   "0 https://jobs.global.honda/ (ENOTFOUND)",
+   "0 https://www.global.honda/jobs (ENOTFOUND)"
   ]
  },
  "honeycomb": {
@@ -15143,6 +15294,19 @@
    "404 https://www.limitless.ai/jobs"
   ]
  },
+ "linde": {
+  "slug": "linde",
+  "at": "2026-12-28T07:15:34.213Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "404 https://www.linde.com/careers",
+   "0 https://careers.linde.com/ (ENOTFOUND)",
+   "0 https://jobs.linde.com/ (ENOTFOUND)",
+   "404 https://www.linde.com/jobs"
+  ]
+ },
  "linear": {
   "slug": "linear",
   "at": "2026-11-25T22:44:15.191Z",
@@ -16532,6 +16696,50 @@
    "200 https://www.mem.ai/careers → https://mem.ai/careers"
   ]
  },
+ "mercedes-benz-group": {
+  "slug": "mercedes-benz-group",
+  "at": "2026-12-28T07:15:36.873Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "taleo",
+    "token": "https://tas-daimler.taleo.net/",
+    "via": "detect",
+    "evidence": "\"> <a href=\"https://tas-daimler.taleo.net/careersection/ex/my",
+    "score": 30,
+    "at": "2026-12-28T07:15:36.873Z"
+   },
+   {
+    "ats": "taleo",
+    "token": "https://tas-daimler.taleo.net/careersection/ex/jobsearch.ftl",
+    "via": "detect",
+    "evidence": "\"> <a href=\"https://tas-daimler.taleo.net/careersection/ex/mysubmissions.ftl\"",
+    "score": 24,
+    "at": "2026-12-28T07:15:36.873Z"
+   },
+   {
+    "ats": "taleo",
+    "token": "https://tas-daimler.taleo.net/careersection/fe/jobsearch.ftl",
+    "via": "detect",
+    "evidence": "irectionURI=https://tas-daimler.taleo.net/careersection/fe/jobsearch.ftl?ftlco",
+    "score": 24,
+    "at": "2026-12-28T07:15:36.873Z"
+   },
+   {
+    "ats": "taleo",
+    "token": "https://tas-daimler.taleo.net/careersection/iam/jobsearch.ftl",
+    "via": "detect",
+    "evidence": "a> <a href=\"https://tas-daimler.taleo.net/careersection/iam/accessmanagement/lo",
+    "score": 24,
+    "at": "2026-12-28T07:15:36.873Z"
+   }
+  ],
+  "careersUrl": "https://group.mercedes-benz.com/careers/",
+  "pages": [
+   "404 https://www.mercedes-benz.com/careers → https://www.mercedes-benz.com/careers/",
+   "200 https://careers.mercedes-benz.com/ → https://group.mercedes-benz.com/careers/"
+  ]
+ },
  "mercedes-benz-r-and-d-india": {
   "slug": "mercedes-benz-r-and-d-india",
   "at": "2026-11-25T22:45:03.363Z",
@@ -17380,13 +17588,13 @@
  },
  "morgan-stanley": {
   "slug": "morgan-stanley",
-  "at": "2026-11-25T22:46:43.902Z",
+  "at": "2026-12-28T07:15:44.604Z",
   "status": "error",
   "proposals": [],
   "careersUrl": null,
   "pages": [
-   "0 https://www.morganstanley.com/people-opportunities/students-graduates (The operation was aborted due to timeout)",
-   "0 https://www.morganstanley.com/careers (The operation was aborted due to timeout)",
+   "0 https://www.morganstanley.com/people-opportunities/students-graduates (robots.txt disallows this URL)",
+   "0 https://www.morganstanley.com/careers (robots.txt disallows this URL)",
    "0 https://careers.morganstanley.com/ (ENOTFOUND)",
    "0 https://jobs.morganstanley.com/ (ENOTFOUND)"
   ]
@@ -17976,7 +18184,7 @@
  },
  "nestle": {
   "slug": "nestle",
-  "at": "2026-11-25T22:46:01.517Z",
+  "at": "2026-12-28T07:15:41.988Z",
   "status": "error",
   "proposals": [],
   "careersUrl": null,
@@ -18368,6 +18576,19 @@
    "200 https://niramai.com/career/information-security-manager-ism/"
   ]
  },
+ "nissan-motor": {
+  "slug": "nissan-motor",
+  "at": "2026-12-28T07:15:42.679Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "404 https://www.nissan-global.com/careers → https://www.nissan-global.com/careers/",
+   "0 https://careers.nissan-global.com/ (ENOTFOUND)",
+   "0 https://jobs.nissan-global.com/ (ENOTFOUND)",
+   "404 https://www.nissan-global.com/jobs → https://www.nissan-global.com/jobs/"
+  ]
+ },
  "nium": {
   "slug": "nium",
   "at": "2026-11-25T22:46:11.652Z",
@@ -18618,6 +18839,26 @@
    "200 https://www.novartis.com/careers/career-search",
    "200 https://www.novartis.com/careers/our-business-functions/careers-research-and-development",
    "200 https://www.novartis.com/careers/early-careers/us-biomedical-research-internship-programs"
+  ]
+ },
+ "novo-nordisk": {
+  "slug": "novo-nordisk",
+  "at": "2026-12-28T07:15:37.627Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "successfactors",
+    "token": "https://career2.successfactors.eu/career?company=novonordisk",
+    "via": "detect",
+    "evidence": "<a href=\"https://career2.successfactors.eu/career?career_company=novonordisk&lang=en_GB&company=novonordisk&site=&loginFlowRequ",
+    "score": 12,
+    "at": "2026-12-28T07:15:37.627Z"
+   }
+  ],
+  "careersUrl": "https://www.novonordisk.com/careers/find-a-job.html",
+  "pages": [
+   "200 https://www.novonordisk.com/careers → https://www.novonordisk.com/careers.html",
+   "200 https://www.novonordisk.com/careers/find-a-job.html"
   ]
  },
  "novu": {
@@ -19682,6 +19923,19 @@
   "careersUrl": "https://jobs.paloaltonetworks.com/en",
   "pages": [
    "200 https://jobs.paloaltonetworks.com/ → https://jobs.paloaltonetworks.com/en"
+  ]
+ },
+ "panasonic": {
+  "slug": "panasonic",
+  "at": "2026-12-28T07:15:45.300Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "403 https://www.panasonic.com/careers",
+   "0 https://careers.panasonic.com/ (ENOTFOUND)",
+   "0 https://jobs.panasonic.com/ (ENOTFOUND)",
+   "403 https://www.panasonic.com/jobs"
   ]
  },
  "pandadoc": {
@@ -21011,7 +21265,7 @@
  },
  "procter-and-gamble": {
   "slug": "procter-and-gamble",
-  "at": "2026-11-25T22:47:45.846Z",
+  "at": "2026-12-28T07:15:43.503Z",
   "status": "found",
   "proposals": [
    {
@@ -21020,7 +21274,7 @@
     "via": "detect",
     "evidence": "l> <html lang=\"en\" data-ph-id=\"ph-page-element-pa",
     "score": 30,
-    "at": "2026-11-25T22:47:45.846Z"
+    "at": "2026-12-28T07:15:43.503Z"
    }
   ],
   "careersUrl": "https://www.pgcareers.com/in/en",
@@ -21060,6 +21314,19 @@
    "200 https://www.progress.com/company/careers/open-positions",
    "200 https://www.progress.com/company/careers/open-positions?location=Bulgaria",
    "200 https://www.progress.com/company/careers/open-positions?location=India"
+  ]
+ },
+ "prologis": {
+  "slug": "prologis",
+  "at": "2026-12-28T07:15:51.865Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "403 https://www.prologis.com/careers",
+   "0 https://careers.prologis.com/ (ENOTFOUND)",
+   "405 https://jobs.prologis.com/ → https://www.prologis.com/careers/",
+   "405 https://www.prologis.com/jobs"
   ]
  },
  "proofpoint": {
@@ -22126,6 +22393,19 @@
    "200 https://www.reflection.ai/careers → https://reflection.ai/careers"
   ]
  },
+ "regeneron": {
+  "slug": "regeneron",
+  "at": "2026-12-28T07:15:47.859Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "403 https://www.regeneron.com/careers",
+   "403 https://careers.regeneron.com/",
+   "0 https://jobs.regeneron.com/ (robots.txt disallows this URL)",
+   "403 https://www.regeneron.com/jobs"
+  ]
+ },
  "reka-ai": {
   "slug": "reka-ai",
   "at": "2026-11-25T22:48:34.382Z",
@@ -22425,6 +22705,27 @@
   "careersUrl": "https://www.ringcentral.com/company/careers/overview.html",
   "pages": [
    "200 https://www.ringcentral.com/careers → https://www.ringcentral.com/company/careers/overview.html"
+  ]
+ },
+ "rio-tinto": {
+  "slug": "rio-tinto",
+  "at": "2026-12-28T07:15:59.412Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "workday",
+    "token": "https://riotinto.wd3.myworkdayjobs.com/RioTinto_Careers",
+    "via": "detect",
+    "evidence": "https://wd3.myworkdaysite.com/en-US/recruiting/riotinto/RioTinto_Careers",
+    "score": 136,
+    "at": "2026-12-28T07:15:59.412Z"
+   }
+  ],
+  "careersUrl": "https://wd3.myworkdaysite.com/en-US/recruiting/riotinto/RioTinto_Careers",
+  "pages": [
+   "0 https://www.riotinto.com/careers (robots.txt disallows this URL)",
+   "0 https://careers.riotinto.com/ (ENOTFOUND)",
+   "200 https://jobs.riotinto.com/ → https://wd3.myworkdaysite.com/en-US/recruiting/riotinto/RioTinto_Careers"
   ]
  },
  "riot-games": {
@@ -26005,6 +26306,26 @@
    "200 https://tailscale.com/job-scam-awareness"
   ]
  },
+ "takeda-pharmaceutical": {
+  "slug": "takeda-pharmaceutical",
+  "at": "2026-12-28T07:15:48.004Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "avature",
+    "token": "https://takeda.avature.net/thankyou",
+    "via": "detect",
+    "evidence": "on <a href=\"https://takeda.avature.net/thankyou\">here. </a></p><br/",
+    "score": 10,
+    "at": "2026-12-28T07:15:48.004Z"
+   }
+  ],
+  "careersUrl": "https://jobs.takeda.com/?utm_source=takeda.com&utm_medium=referral&utm_campaign=direc-traffic&utm_id=takeda-global-en",
+  "pages": [
+   "200 https://www.takeda.com/careers → https://www.takeda.com/careers/",
+   "200 https://jobs.takeda.com/?utm_source=takeda.com&utm_medium=referral&utm_campaign=direc-traffic&utm_id=takeda-global-en"
+  ]
+ },
  "tala": {
   "slug": "tala",
   "at": "2026-11-25T22:58:27.080Z",
@@ -28496,6 +28817,19 @@
    "404 https://www.verse.in/jobs"
   ]
  },
+ "vertex-pharmaceuticals": {
+  "slug": "vertex-pharmaceuticals",
+  "at": "2026-12-28T07:16:01.756Z",
+  "status": "error",
+  "proposals": [],
+  "careersUrl": null,
+  "pages": [
+   "403 https://www.vrtx.com/careers",
+   "403 https://careers.vrtx.com/ → https://www.vrtx.com/working-here",
+   "0 https://jobs.vrtx.com/ (robots.txt disallows this URL)",
+   "403 https://www.vrtx.com/jobs"
+  ]
+ },
  "via": {
   "slug": "via",
   "at": "2026-11-25T22:58:44.998Z",
@@ -30414,6 +30748,25 @@
    "403 https://www.zocdoc.com/jobs"
   ]
  },
+ "zoetis": {
+  "slug": "zoetis",
+  "at": "2026-12-28T07:15:49.806Z",
+  "status": "found",
+  "proposals": [
+   {
+    "ats": "workday",
+    "token": "https://zoetis.wd5.myworkdayjobs.com/zoetis",
+    "via": "detect",
+    "evidence": "tton\" href=\"https://zoetis.wd5.myworkdayjobs.com/zoetis/jobs\">U.S. Careers</a> <",
+    "score": 12,
+    "at": "2026-12-28T07:15:49.806Z"
+   }
+  ],
+  "careersUrl": "https://www.zoetis.com/join-us",
+  "pages": [
+   "200 https://www.zoetis.com/careers → https://www.zoetis.com/join-us"
+  ]
+ },
  "zoho": {
   "slug": "zoho",
   "at": "2026-11-25T22:53:22.669Z",
@@ -30588,6 +30941,16 @@
    "0 https://careers.zupee.com/ (ENOTFOUND)",
    "0 https://jobs.zupee.com/ (ENOTFOUND)",
    "404 https://www.zupee.com/jobs → https://www.zupee.com/jobs/"
+  ]
+ },
+ "zurich-insurance": {
+  "slug": "zurich-insurance",
+  "at": "2026-12-28T07:15:49.417Z",
+  "status": "none",
+  "proposals": [],
+  "careersUrl": "https://www.zurich.com/careers",
+  "pages": [
+   "200 https://www.zurich.com/careers"
   ]
  },
  "zydus-lifesciences": {

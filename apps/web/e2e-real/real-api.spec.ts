@@ -79,10 +79,11 @@ test.describe("real API · filters", () => {
       await expect(page, title).not.toHaveURL(new RegExp(`[?&]${key}=`));
     }
 
-    // posted within (radio), salary, official-only, sort
+    // posted within (radio), salary, official-only, sort. The list is rendered newest-window-first with "Any
+    // time" (the default, no URL param) last, so pick "Past 24 hours" explicitly rather than the first radio.
     await openSection(page, "Posted within");
-    await section(page, "Posted within").getByRole("radio").first().check();
-    await expect(page).toHaveURL(/[?&]posted=/);
+    await section(page, "Posted within").getByRole("radio", { name: "Past 24 hours" }).check();
+    await expect(page).toHaveURL(/[?&]posted=24h/);
     await expectTotalsAgree(page);
 
     await openSection(page, "Minimum salary");

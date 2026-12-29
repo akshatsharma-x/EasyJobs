@@ -74,7 +74,7 @@ Arista Networks | arista.com | mnc product gcc | Santa Clara, US | in | wd:https
 NetApp | netapp.com | mnc product gcc | San Jose, US | in p1 | wd:https://netapp.wd1.myworkdayjobs.com/NetAppCareers url:https://careers.netapp.com/
 Nutanix | nutanix.com | mnc product gcc | San Jose, US | in p1 | wd:https://nutanix.wd1.myworkdayjobs.com/Nutanix_Careers url:https://careers.nutanix.com/
 Lenovo | lenovo.com | mnc product gcc | Beijing, CN | in | wd:https://lenovo.wd1.myworkdayjobs.com/global url:https://jobs.lenovo.com/
-Siemens | siemens.com | mnc product gcc | Munich, DE | in p1 | av:https://jobs.siemens.com/careers url:https://jobs.siemens.com/careers | Siemens Healthineers
+Siemens | siemens.com | mnc product gcc | Munich, DE | in p1 | av:https://jobs.siemens.com/en_US/externaljobs url:https://jobs.siemens.com/en_US/externaljobs | Siemens Healthineers
 Philips | philips.com | mnc product gcc | Amsterdam, NL | in p1 | wd:https://philips.wd3.myworkdayjobs.com/jobs-and-careers url:https://www.careers.philips.com/
 Bosch | bosch.com | mnc product gcc | Stuttgart, DE | in p1 | sr:BoschGroup url:https://www.bosch.in/careers/ | Robert Bosch; Bosch Global Software Technologies
 `);

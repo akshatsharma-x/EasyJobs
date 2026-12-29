@@ -10,6 +10,7 @@ export function LogoMarquee({ companies }: { companies: CompanySummary[] }): Rea
         <li key={c.slug}>
           <Link
             href={`/companies/${c.slug}`}
+            prefetch={false}
             tabIndex={hidden ? -1 : undefined}
             className="logo-mono flex items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-[-0.01em] text-foreground"
           >

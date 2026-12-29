@@ -76,6 +76,12 @@ test.describe("search", () => {
 
   test("sort menu writes to the URL", async ({ page }) => {
     await page.goto("/jobs");
+    // Wait until React owns the select (it attaches __reactProps on hydration). A selection made before that is
+    // reverted by the controlled value when hydration lands.
+    await page.waitForFunction(() => {
+      const el = document.querySelector('[data-testid="sort-select"]');
+      return Boolean(el && Object.keys(el).some((k) => k.startsWith("__reactProps")));
+    });
     await page.getByTestId("sort-select").selectOption("salary");
     await expect(page).toHaveURL(/sort=salary/);
   });

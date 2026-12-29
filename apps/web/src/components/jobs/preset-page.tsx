@@ -5,6 +5,7 @@ import { parseSearchQuery } from "@easyjobs/contract";
 import { prefetchSearch } from "@/lib/server/prefetch";
 import { mergePreset } from "@/lib/query-utils";
 import type { LandingPreset } from "@/lib/presets";
+import { DataProviders } from "@/components/data-providers";
 import { SearchView } from "./search-view";
 import { SearchSkeleton } from "./search-skeleton";
 
@@ -43,10 +44,12 @@ export async function PresetPage({ preset, searchParams }: { preset: LandingPres
     </section>
   );
   return (
-    <HydrationBoundary state={state}>
-      <Suspense fallback={<SearchSkeleton />}>
-        <SearchView basePath={preset.path} preset={preset.query} header={header} footer={footer} />
-      </Suspense>
-    </HydrationBoundary>
+    <DataProviders>
+      <HydrationBoundary state={state}>
+        <Suspense fallback={<SearchSkeleton />}>
+          <SearchView basePath={preset.path} preset={preset.query} header={header} footer={footer} />
+        </Suspense>
+      </HydrationBoundary>
+    </DataProviders>
   );
 }

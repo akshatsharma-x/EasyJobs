@@ -74,7 +74,7 @@ Moody's | moodys.com | mnc fintech gcc | New York, US | in | wd:https://moodys.w
 MSCI | msci.com | mnc fintech gcc | New York, US | in | wd:https://msci.wd1.myworkdayjobs.com/MSCI
 Morningstar | morningstar.com | mnc fintech gcc | Chicago, US | in | wd:https://morningstar.wd5.myworkdayjobs.com/Americas
 FactSet | factset.com | mnc fintech gcc product | Norwalk, US | in | wd:https://factset.wd1.myworkdayjobs.com/FactSetCareers
-Bloomberg | bloomberg.com | mnc fintech product | New York, US | in | cu:https://bloomberg.avature.net/careers url:https://www.bloomberg.com/company/careers/
+Bloomberg | bloomberg.com | mnc fintech product | New York, US | in | cu:https://www.bloomberg.com/company/careers/
 Broadridge | broadridge.com | mnc fintech gcc | Lake Success, US | in | wd:https://broadridge.wd5.myworkdayjobs.com/Careers
 Fiserv | fiserv.com | mnc fintech gcc | Milwaukee, US | in p1 | wd:https://fiserv.wd5.myworkdayjobs.com/EXT
 FIS | fisglobal.com | mnc fintech gcc | Jacksonville, US | in p1 | wd:https://fis.wd5.myworkdayjobs.com/SearchJobs | FIS Global
@@ -106,7 +106,7 @@ Temenos | temenos.com | mnc fintech product | Geneva, CH | in | -
 Finastra | finastra.com | mnc fintech product gcc | London, GB | in | wd:https://finastra.wd3.myworkdayjobs.com/FinastraCareers
 SS&C Technologies | ssctech.com | mnc fintech product gcc | Windsor, US | in | wd:https://ssctech.wd5.myworkdayjobs.com/SSCTechnologies | SS&C
 Envestnet | envestnet.com | fintech product gcc | Berwyn, US | in | wd:https://envestnet.wd1.myworkdayjobs.com/Envestnet
-Two Sigma | twosigma.com | fintech mnc | New York, US | - | gh:twosigma
+Two Sigma | twosigma.com | fintech mnc | New York, US | - | cu:https://careers.twosigma.com/
 Citadel | citadel.com | fintech mnc | Miami, US | - | -
 Jane Street | janestreet.com | fintech mnc | New York, US | - | -
 Tower Research Capital | tower-research.com | fintech mnc | New York, US | in p1 | gh:towerresearchcapital | Tower Research

@@ -78,7 +78,7 @@ export function HeaderActions(): React.JSX.Element {
         <Search className="size-[18px]" />
       </Button>
       <Button variant="ghost" size="icon-sm" asChild className="relative">
-        <Link href="/saved" aria-label="Saved jobs">
+        <Link href="/saved" prefetch={false} aria-label="Saved jobs">
           <Bookmark className="size-[18px]" />
           <SavedCount />
         </Link>

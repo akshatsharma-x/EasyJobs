@@ -124,9 +124,9 @@
     "slug": "3i-infotech",
     "name": "3i Infotech",
     "domain": "3i-infotech.com",
-    "ats": "jsonld",
-    "token": "https://www.3i-infotech.com/jobs/dot-net-developers/",
-    "careersUrl": "https://www.3i-infotech.com/jobs/dot-net-developers/",
+    "ats": "custom",
+    "token": "https://www.3i-infotech.com/careers/",
+    "careersUrl": "https://www.3i-infotech.com/careers/",
     "tags": [
       "indian_it",
       "service"
@@ -134,12 +134,12 @@
     "hq": "Mumbai, IN",
     "indiaPresence": true,
     "priority": 1,
-    "verifiedAt": "2026-11-25T22:56:27.197Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"3i Infotech\" in postings",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: token was a single job page; careers page is custom and job pages have no JobPosting JSON-LD; kept as custom (not scraped)",
       "segment": "indian-it"
     }
   },
@@ -2442,6 +2442,32 @@
     }
   },
   {
+    "slug": "arthur-j-gallagher",
+    "name": "Arthur J. Gallagher",
+    "domain": "ajg.com",
+    "ats": "custom",
+    "token": "https://www.ajg.com/careers",
+    "careersUrl": "https://www.ajg.com/careers",
+    "tags": [
+      "mnc",
+      "fintech"
+    ],
+    "hq": "Rolling Meadows, US",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.115Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "careers-page",
+      "via": "detect",
+      "evidence": "careers page loads",
+      "segment": "more",
+      "aliases": [
+        "Gallagher"
+      ]
+    }
+  },
+  {
     "slug": "articulate",
     "name": "Articulate",
     "domain": "articulate.com",
@@ -2601,6 +2627,32 @@
       "via": "detect",
       "evidence": "\"Asian Paints\" in postings",
       "segment": "indian-it"
+    }
+  },
+  {
+    "slug": "asml",
+    "name": "ASML",
+    "domain": "asml.com",
+    "ats": "custom",
+    "token": "https://www.asml.com/en/careers",
+    "careersUrl": "https://www.asml.com/en/careers",
+    "tags": [
+      "mnc",
+      "product"
+    ],
+    "hq": "Veldhoven, NL",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.140Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "careers-page",
+      "via": "detect",
+      "evidence": "careers page loads",
+      "segment": "more",
+      "aliases": [
+        "ASML Holding"
+      ]
     }
   },
   {
@@ -2910,6 +2962,31 @@
       "evidence": "\"Attio\" in postings",
       "segment": "more",
       "remote": true
+    }
+  },
+  {
+    "slug": "audi",
+    "name": "Audi",
+    "domain": "audi.com",
+    "ats": "custom",
+    "token": "https://www.audi.com/en/careers-at-audidriven-by-tech-driven-by-people-17124",
+    "careersUrl": "https://www.audi.com/en/careers-at-audidriven-by-tech-driven-by-people-17124",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Ingolstadt, DE",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.165Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "careers-page",
+      "via": "detect",
+      "evidence": "careers page loads",
+      "segment": "more",
+      "aliases": [
+        "Audi AG"
+      ]
     }
   },
   {
@@ -3333,8 +3410,8 @@
     "name": "BASF",
     "domain": "basf.com",
     "ats": "successfactors",
-    "token": "https://basf-se.jobs2web.com/",
-    "careersUrl": "https://basf.jobs/search?locale=en_US&markerViewed=&carouselIndex=&facetFilters=%7B%7D&pageNumber=0&utm_source=careersite&utm_medium=global_en&utm_campaign=general",
+    "token": "https://basf.jobs/",
+    "careersUrl": "https://basf.jobs/search/",
     "tags": [
       "mnc",
       "gcc"
@@ -3342,12 +3419,12 @@
     "hq": "Ludwigshafen, DE",
     "indiaPresence": true,
     "priority": 2,
-    "verifiedAt": "2026-11-25T22:56:52.958Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
       "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"BASF\" in postings",
+      "via": "hint",
+      "evidence": "SuccessFactors RMK site; sitemap.xml lists /job/ pages (W2 registry hygiene)",
       "segment": "mnc-other",
       "altBoards": [
         {
@@ -3652,6 +3729,31 @@
       "segment": "indian-it",
       "aliases": [
         "Airtel"
+      ]
+    }
+  },
+  {
+    "slug": "bhp-group",
+    "name": "BHP Group",
+    "domain": "bhp.com",
+    "ats": "successfactors",
+    "token": "https://careers.bhp.com/",
+    "careersUrl": "https://careers.bhp.com/",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Melbourne, AU",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.178Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "ats-page",
+      "via": "detect",
+      "evidence": "linked from careers page (stylesheet\" href=\"//rmkcdn.successfactors.com/49d8af2d/b3e93)",
+      "segment": "more",
+      "aliases": [
+        "BHP"
       ]
     }
   },
@@ -4206,8 +4308,8 @@
     "slug": "bloomberg",
     "name": "Bloomberg",
     "domain": "bloomberg.com",
-    "ats": "avature",
-    "token": "https://www.bloomberg.com/",
+    "ats": "custom",
+    "token": "https://www.bloomberg.com/company/careers/",
     "careersUrl": "https://www.bloomberg.com/company/careers/",
     "tags": [
       "mnc",
@@ -4217,12 +4319,12 @@
     "hq": "New York, US",
     "indiaPresence": true,
     "priority": 2,
-    "verifiedAt": "2026-11-25T22:56:59.773Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"Bloomberg\" in postings",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: avature tenant 404; careers site is custom; kept as custom (not scraped)",
       "segment": "finance"
     }
   },
@@ -8778,6 +8880,28 @@
     }
   },
   {
+    "slug": "danone",
+    "name": "Danone",
+    "domain": "danone.com",
+    "ats": "avature",
+    "token": "https://careers.danone.com/",
+    "careersUrl": "https://careers.danone.com/en-global/jobs.html?utm_source=corporate",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Paris, FR",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.199Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "ats-page",
+      "via": "detect",
+      "evidence": "\"danone.com\" in postings",
+      "segment": "more"
+    }
+  },
+  {
     "slug": "darktrace",
     "name": "Darktrace",
     "domain": "darktrace.com",
@@ -9409,8 +9533,8 @@
     "slug": "delta-air-lines",
     "name": "Delta Air Lines",
     "domain": "delta.com",
-    "ats": "avature",
-    "token": "https://delta.avature.net/careers",
+    "ats": "custom",
+    "token": "https://www.delta.com/us/en/careers/overview",
     "careersUrl": "https://www.delta.com/us/en/careers/overview",
     "tags": [
       "mnc",
@@ -9419,12 +9543,12 @@
     "hq": "Atlanta, US",
     "indiaPresence": true,
     "priority": 2,
-    "verifiedAt": "2026-11-25T22:57:21.773Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "linked from careers page (data-href=\"https://delta.avature.net/careers\" data-target=\"_)",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: delta.avature.net answers 202 with an empty body (bot wall); kept as custom (not scraped)",
       "segment": "mnc-other",
       "aliases": [
         "Delta Tech Hub"
@@ -11161,7 +11285,7 @@
     "slug": "epic-systems",
     "name": "Epic Systems",
     "domain": "epic.com",
-    "ats": "avature",
+    "ats": "custom",
     "token": "https://careers.epic.com/",
     "careersUrl": "https://careers.epic.com/",
     "tags": [
@@ -11170,12 +11294,12 @@
     "hq": "Verona, US",
     "indiaPresence": false,
     "priority": 3,
-    "verifiedAt": "2026-11-25T22:57:31.700Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "linked from careers page (href=\"https://epic.avature.net/Careers/Login\")",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: epic.avature.net is an onboarding portal (FolderDetail, no job cards); careers.epic.com is custom; kept as custom (not scraped)",
       "segment": "enterprise-software"
     }
   },
@@ -13806,6 +13930,28 @@
     }
   },
   {
+    "slug": "gilead-sciences",
+    "name": "Gilead Sciences",
+    "domain": "gilead.com",
+    "ats": "workday",
+    "token": "https://gilead.wd1.myworkdayjobs.com/gileadcareers",
+    "careersUrl": "https://www.gilead.com/careers",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Foster City, US",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.243Z",
+    "openJobs": 468,
+    "extra": {
+      "verifiedBy": "ats-api",
+      "via": "detect",
+      "evidence": "linked from careers page (stination\":\"https://gilead.wd1.myworkdayjobs.com/gileadcaree)",
+      "segment": "more"
+    }
+  },
+  {
     "slug": "ginkgo-bioworks",
     "name": "Ginkgo Bioworks",
     "domain": "ginkgobioworks.com",
@@ -15777,6 +15923,43 @@
       "via": "detect",
       "evidence": "\"Hippocratic AI\" in postings",
       "segment": "ai"
+    }
+  },
+  {
+    "slug": "hitachi",
+    "name": "Hitachi",
+    "domain": "hitachi.com",
+    "ats": "workday",
+    "token": "https://hitachi.wd1.myworkdayjobs.com/hitachi",
+    "careersUrl": "https://careers.hitachi.com/",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Tokyo, JP",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.252Z",
+    "openJobs": 4258,
+    "extra": {
+      "verifiedBy": "ats-api",
+      "via": "detect",
+      "evidence": "linked from careers page (\"applyURL\":\"https://hitachi.wd1.myworkdayjobs.com/hitachi/jo)",
+      "segment": "more",
+      "aliases": [
+        "Hitachi Ltd"
+      ],
+      "indiaJobs": 793,
+      "workdayIndiaFacet": {
+        "parameter": "locationCountry",
+        "id": "c4f78be1a8f14da0ab49ce1162348a5e"
+      },
+      "altBoards": [
+        {
+          "ats": "smartrecruiters",
+          "token": "HitachiSolutions",
+          "openJobs": 61
+        }
+      ]
     }
   },
   {
@@ -21406,9 +21589,9 @@
     "slug": "mckinsey-and-company",
     "name": "McKinsey & Company",
     "domain": "mckinsey.com",
-    "ats": "avature",
-    "token": "https://jobs.mckinsey.com/",
-    "careersUrl": "https://jobs.mckinsey.com/",
+    "ats": "custom",
+    "token": "https://www.mckinsey.com/careers/search-jobs",
+    "careersUrl": "https://www.mckinsey.com/careers/search-jobs",
     "tags": [
       "mnc",
       "consulting"
@@ -21416,12 +21599,12 @@
     "hq": "New York, US",
     "indiaPresence": true,
     "priority": 1,
-    "verifiedAt": "2026-11-25T22:58:12.408Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"mckinsey.com\" in postings",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: jobs.mckinsey.com Avature portal has no SearchJobs listing (404); kept as custom (not scraped)",
       "segment": "indian-it",
       "aliases": [
         "McKinsey"
@@ -21625,6 +21808,49 @@
       "boardName": "Mem",
       "aliases": [
         "Mem"
+      ]
+    }
+  },
+  {
+    "slug": "mercedes-benz-group",
+    "name": "Mercedes-Benz Group",
+    "domain": "mercedes-benz.com",
+    "ats": "taleo",
+    "token": "https://tas-daimler.taleo.net/",
+    "careersUrl": "https://group.mercedes-benz.com/careers/",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Stuttgart, DE",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:06.259Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "ats-page",
+      "via": "detect",
+      "evidence": "\"Daimler\" in postings",
+      "segment": "more",
+      "aliases": [
+        "Daimler",
+        "Mercedes-Benz AG"
+      ],
+      "altBoards": [
+        {
+          "ats": "taleo",
+          "token": "https://tas-daimler.taleo.net/careersection/ex/jobsearch.ftl",
+          "openJobs": null
+        },
+        {
+          "ats": "taleo",
+          "token": "https://tas-daimler.taleo.net/careersection/fe/jobsearch.ftl",
+          "openJobs": null
+        },
+        {
+          "ats": "taleo",
+          "token": "https://tas-daimler.taleo.net/careersection/iam/jobsearch.ftl",
+          "openJobs": null
+        }
       ]
     }
   },
@@ -24247,6 +24473,31 @@
       "segment": "mnc-other",
       "pendingReason": "workday endpoint not reachable during verification (error: skipped (--skip))",
       "careersPageVerifiedAt": "2026-11-25T22:58:21.010Z"
+    }
+  },
+  {
+    "slug": "novo-nordisk",
+    "name": "Novo Nordisk",
+    "domain": "novonordisk.com",
+    "ats": "custom",
+    "token": "https://www.novonordisk.com/careers/find-a-job.html",
+    "careersUrl": "https://www.novonordisk.com/careers/find-a-job.html",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Bagsvaerd, DK",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:09.010Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "careers-page",
+      "via": "detect",
+      "evidence": "careers page loads",
+      "segment": "more",
+      "aliases": [
+        "Novo Nordisk A/S"
+      ]
     }
   },
   {
@@ -27938,9 +28189,9 @@
     "slug": "qodo",
     "name": "Qodo",
     "domain": "qodo.ai",
-    "ats": "jsonld",
-    "token": "https://www.qodo.ai/careers/co/tel-aviv/FD.669/research-engineer/all/",
-    "careersUrl": "https://www.qodo.ai/careers/co/tel-aviv/FD.669/research-engineer/all/",
+    "ats": "custom",
+    "token": "https://www.qodo.ai/careers/",
+    "careersUrl": "https://www.qodo.ai/careers/",
     "tags": [
       "startup",
       "product",
@@ -27949,12 +28200,12 @@
     "hq": "Tel Aviv, IL",
     "indiaPresence": false,
     "priority": 3,
-    "verifiedAt": "2026-11-25T22:58:37.948Z",
+    "verifiedAt": "2026-12-28T04:34:16.507Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"qodo.ai\" in postings",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: jsonld discovery finds no job URLs from the careers page (links are not matched); kept as custom (not scraped)",
       "segment": "ai",
       "aliases": [
         "CodiumAI"
@@ -29395,6 +29646,36 @@
     }
   },
   {
+    "slug": "rio-tinto",
+    "name": "Rio Tinto",
+    "domain": "riotinto.com",
+    "ats": "workday",
+    "token": "https://riotinto.wd3.myworkdayjobs.com/RioTinto_Careers",
+    "careersUrl": "https://wd3.myworkdaysite.com/en-US/recruiting/riotinto/RioTinto_Careers",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "London, GB",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:07.834Z",
+    "openJobs": 136,
+    "extra": {
+      "verifiedBy": "ats-api",
+      "via": "detect",
+      "evidence": "linked from careers page (https://wd3.myworkdaysite.com/en-US/recruiting/riotinto/RioT)",
+      "segment": "more",
+      "aliases": [
+        "Rio Tinto Group"
+      ],
+      "indiaJobs": 2,
+      "workdayIndiaFacet": {
+        "parameter": "locationCountry",
+        "id": "c4f78be1a8f14da0ab49ce1162348a5e"
+      }
+    }
+  },
+  {
     "slug": "riot-games",
     "name": "Riot Games",
     "domain": "riotgames.com",
@@ -30205,7 +30486,7 @@
     "name": "SanDisk",
     "domain": "sandisk.com",
     "ats": "avature",
-    "token": "https://www.sandisk.com/",
+    "token": "https://avature.sandisk.com/Careers",
     "careersUrl": "https://www.sandisk.com/careers/jobs-at-sandisk",
     "tags": [
       "mnc",
@@ -30215,12 +30496,12 @@
     "hq": "Milpitas, US",
     "indiaPresence": true,
     "priority": 2,
-    "verifiedAt": "2026-11-25T22:58:47.381Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
       "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"SanDisk\" in postings",
+      "via": "hint",
+      "evidence": "Avature portal at avature.sandisk.com/Careers; sitemap lists 564 JobDetail pages with JobPosting JSON-LD (W2 registry hygiene)",
       "segment": "semis-hardware"
     }
   },
@@ -30695,8 +30976,8 @@
     "slug": "seismic",
     "name": "Seismic",
     "domain": "seismic.com",
-    "ats": "icims",
-    "token": "https://au-careers-seismic.icims.com/jobs",
+    "ats": "custom",
+    "token": "https://www.seismic.com/careers/job-listings/",
     "careersUrl": "https://www.seismic.com/careers/job-listings/",
     "tags": [
       "unicorn",
@@ -30705,12 +30986,12 @@
     "hq": "San Diego, US",
     "indiaPresence": true,
     "priority": 1,
-    "verifiedAt": "2026-11-25T22:57:51.656Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"Seismic\" in postings",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: greenhouse board 404; icims portals unreachable; old token was api.icims.com; kept as custom (not scraped)",
       "segment": "enterprise-software",
       "altBoards": [
         {
@@ -31199,8 +31480,8 @@
     "name": "Siemens",
     "domain": "siemens.com",
     "ats": "avature",
-    "token": "https://jobs.siemens.com/",
-    "careersUrl": "https://jobs.siemens.com/careers",
+    "token": "https://jobs.siemens.com/en_US/externaljobs",
+    "careersUrl": "https://jobs.siemens.com/en_US/externaljobs",
     "tags": [
       "mnc",
       "product",
@@ -31209,12 +31490,12 @@
     "hq": "Munich, DE",
     "indiaPresence": true,
     "priority": 1,
-    "verifiedAt": "2026-11-25T22:58:49.517Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
       "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"siemens.com\" in postings",
+      "via": "hint",
+      "evidence": "SearchJobs page lists 50 job cards under /en_US/externaljobs (W2 registry hygiene)",
       "segment": "big-tech",
       "aliases": [
         "Siemens Healthineers"
@@ -31259,8 +31540,8 @@
     "slug": "siemens-healthineers",
     "name": "Siemens Healthineers",
     "domain": "siemens-healthineers.com",
-    "ats": "avature",
-    "token": "https://www.siemens-healthineers.com/",
+    "ats": "workday",
+    "token": "https://onehealthineers.wd3.myworkdayjobs.com/SHSJB",
     "careersUrl": "https://www.siemens-healthineers.com/careers",
     "tags": [
       "mnc",
@@ -31270,13 +31551,14 @@
     "hq": "Erlangen, DE",
     "indiaPresence": true,
     "priority": 2,
-    "verifiedAt": "2026-11-25T23:07:58.284Z",
+    "verifiedAt": null,
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"Siemens Healthineers\" in postings",
-      "segment": "more"
+      "verifiedBy": "unverified",
+      "via": "hint",
+      "evidence": "curated hint (Workday board linked from siemens-healthineers.com/careers)",
+      "segment": "more",
+      "pendingReason": "workday disabled on this network (Cloudflare challenge); W2 registry hygiene"
     }
   },
   {
@@ -33952,6 +34234,31 @@
     }
   },
   {
+    "slug": "takeda-pharmaceutical",
+    "name": "Takeda Pharmaceutical",
+    "domain": "takeda.com",
+    "ats": "avature",
+    "token": "https://takeda.avature.net/thankyou",
+    "careersUrl": "https://jobs.takeda.com/?utm_source=takeda.com&utm_medium=referral&utm_campaign=direc-traffic&utm_id=takeda-global-en",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Tokyo, JP",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:08.039Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "ats-page",
+      "via": "detect",
+      "evidence": "\"Takeda Pharmaceutical\" in postings",
+      "segment": "more",
+      "aliases": [
+        "Takeda"
+      ]
+    }
+  },
+  {
     "slug": "tala",
     "name": "Tala",
     "domain": "tala.co",
@@ -34154,20 +34461,20 @@
     "name": "Tata Electronics",
     "domain": "tataelectronics.com",
     "ats": "successfactors",
-    "token": "https://www.tataelectronics.com/",
-    "careersUrl": "https://www.tataelectronics.com/work-with-us",
+    "token": "https://careers.tataelectronics.com/",
+    "careersUrl": "https://careers.tataelectronics.com/search/",
     "tags": [
       "product"
     ],
     "hq": "Bengaluru, IN",
     "indiaPresence": true,
     "priority": 1,
-    "verifiedAt": "2026-11-25T22:59:34.475Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
       "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"Tata Electronics\" in postings",
+      "via": "hint",
+      "evidence": "SuccessFactors RMK search page at careers.tataelectronics.com lists job rows (W2 registry hygiene)",
       "segment": "semis-hardware"
     }
   },
@@ -35309,20 +35616,20 @@
     "name": "TotalEnergies",
     "domain": "totalenergies.com",
     "ats": "avature",
-    "token": "https://totalenergies.com/",
-    "careersUrl": "https://totalenergies.com/careers",
+    "token": "https://jobs.totalenergies.com/careers",
+    "careersUrl": "https://jobs.totalenergies.com/careers",
     "tags": [
       "mnc"
     ],
     "hq": "Paris, FR",
     "indiaPresence": true,
     "priority": 2,
-    "verifiedAt": "2026-11-25T22:59:09.451Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
       "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"totalenergies.com\" in postings",
+      "via": "hint",
+      "evidence": "SearchJobs page lists job cards; old totalenergies.avature.net tenant redirects here (W2 registry hygiene)",
       "segment": "mnc-other"
     }
   },
@@ -36044,7 +36351,7 @@
     "slug": "two-sigma",
     "name": "Two Sigma",
     "domain": "twosigma.com",
-    "ats": "avature",
+    "ats": "custom",
     "token": "https://careers.twosigma.com/",
     "careersUrl": "https://careers.twosigma.com/",
     "tags": [
@@ -36054,12 +36361,12 @@
     "hq": "New York, US",
     "indiaPresence": false,
     "priority": 3,
-    "verifiedAt": "2026-11-25T22:59:08.318Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "\"twosigma.com\" in postings",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: Avature SearchJobs 404; job pages have no JobPosting JSON-LD; kept as custom (not scraped)",
       "segment": "finance"
     }
   },
@@ -39039,7 +39346,7 @@
     "slug": "xpressbees",
     "name": "Xpressbees",
     "domain": "xpressbees.com",
-    "ats": "jsonld",
+    "ats": "custom",
     "token": "https://www.xpressbees.com/careers",
     "careersUrl": "https://www.xpressbees.com/careers",
     "tags": [
@@ -39049,12 +39356,12 @@
     "hq": "Pune, IN",
     "indiaPresence": true,
     "priority": 1,
-    "verifiedAt": "2026-11-25T22:59:19.857Z",
+    "verifiedAt": "2026-12-28T04:27:10.951Z",
     "openJobs": null,
     "extra": {
-      "verifiedBy": "ats-page",
-      "via": "detect",
-      "evidence": "linked from careers page (DELIVER_PARTNER,H([{\"@type\":\"JobPosting\",title:\"Delivery Par)",
+      "verifiedBy": "careers-page",
+      "via": "hint",
+      "evidence": "W2 registry hygiene: careers page is a JS-only SPA with no static job URLs or JSON-LD; kept as custom (not scraped)",
       "segment": "india-startups"
     }
   },
@@ -39795,6 +40102,28 @@
     }
   },
   {
+    "slug": "zoetis",
+    "name": "Zoetis",
+    "domain": "zoetis.com",
+    "ats": "workday",
+    "token": "https://zoetis.wd5.myworkdayjobs.com/zoetis",
+    "careersUrl": "https://www.zoetis.com/join-us",
+    "tags": [
+      "mnc"
+    ],
+    "hq": "Parsippany, US",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:09.064Z",
+    "openJobs": 153,
+    "extra": {
+      "verifiedBy": "ats-api",
+      "via": "detect",
+      "evidence": "linked from careers page (tton\" href=\"https://zoetis.wd5.myworkdayjobs.com/zoetis/jobs)",
+      "segment": "more"
+    }
+  },
+  {
     "slug": "zoho",
     "name": "Zoho",
     "domain": "zoho.com",
@@ -40042,6 +40371,32 @@
       "evidence": "name \"Zuora\"",
       "segment": "global-startups",
       "boardName": "Zuora"
+    }
+  },
+  {
+    "slug": "zurich-insurance",
+    "name": "Zurich Insurance",
+    "domain": "zurich.com",
+    "ats": "custom",
+    "token": "https://www.zurich.com/careers",
+    "careersUrl": "https://www.zurich.com/careers",
+    "tags": [
+      "mnc",
+      "fintech"
+    ],
+    "hq": "Zurich, CH",
+    "indiaPresence": true,
+    "priority": 2,
+    "verifiedAt": "2026-12-28T07:16:09.573Z",
+    "openJobs": null,
+    "extra": {
+      "verifiedBy": "careers-page",
+      "via": "detect",
+      "evidence": "careers page loads",
+      "segment": "more",
+      "aliases": [
+        "Zurich Insurance Group"
+      ]
     }
   }
 ]

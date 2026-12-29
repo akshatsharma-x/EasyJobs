@@ -73,7 +73,7 @@ function SavedRow({ entry }: { entry: SavedEntry }): React.JSX.Element {
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <CompanyLogo company={job.company} size={40} />
           <div className="min-w-0">
-            <Link href={jobPath(job)} className="block truncate text-[15px] font-semibold tracking-[-0.01em] hover:underline">
+            <Link href={jobPath(job)} prefetch={false} className="block truncate text-[15px] font-semibold tracking-[-0.01em] hover:underline">
               {job.title}
             </Link>
             <p className="truncate text-[13px] text-muted-foreground">
@@ -174,7 +174,9 @@ export function SavedBoard(): React.JSX.Element {
           Tap the bookmark on any job — or press <kbd className="font-mono">s</kbd> in search — and track it from saved to offer here.
         </p>
         <Button asChild className="mt-6">
-          <Link href="/jobs">Browse jobs</Link>
+          <Link href="/jobs" prefetch={false}>
+            Browse jobs
+          </Link>
         </Button>
       </div>
     );

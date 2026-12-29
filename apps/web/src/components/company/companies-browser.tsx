@@ -78,6 +78,7 @@ export function CompaniesBrowser(): React.JSX.Element {
           <li key={c.slug}>
             <Link
               href={`/companies/${c.slug}`}
+              prefetch={false}
               className="group flex h-full flex-col rounded-2xl border border-border bg-card p-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
             >
               <span className="flex items-center gap-3">

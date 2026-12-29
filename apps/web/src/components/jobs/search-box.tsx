@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type { SuggestResponse } from "@easyjobs/contract";
 import { Briefcase, Clock, Globe, MapPin, Search, Sparkles } from "lucide-react";
 import { CompanyLogo } from "@/components/company/company-logo";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { suggestOptions } from "@/lib/query-keys";
+import { api } from "@/lib/api";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -217,11 +217,22 @@ export function SearchBox({
 }: SearchBoxProps): React.JSX.Element {
   const [focus, setFocus] = useState<"what" | "where" | null>(null);
   const term = useDebouncedValue(focus === "where" ? where : what, 120);
-  const { data: suggest } = useQuery({
-    ...suggestOptions(term),
-    enabled: focus !== null,
-    placeholderData: keepPreviousData,
-  });
+  // Suggestions are fetched with a plain abortable request instead of React Query: the hero search box is the
+  // only consumer on the home page, so this keeps the query client (and its chunk) off that route entirely.
+  const [suggest, setSuggest] = useState<SuggestResponse | undefined>(undefined);
+  useEffect(() => {
+    if (focus === null) return;
+    const ctrl = new AbortController();
+    api
+      .suggest(term.trim(), { signal: ctrl.signal })
+      .then((res) => {
+        if (!ctrl.signal.aborted) setSuggest(res);
+      })
+      .catch(() => {
+        /* aborted or offline: keep the previous suggestions */
+      });
+    return () => ctrl.abort();
+  }, [focus, term]);
 
   const whatOptions = useMemo<ComboOption[]>(() => {
     const options: ComboOption[] = [];

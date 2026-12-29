@@ -18,7 +18,7 @@ export default function NotFound(): React.JSX.Element {
             ["/freshers", "Fresher jobs"],
             ["/companies", "Companies"],
           ].map(([href, label]) => (
-            <Link key={href} href={href} className="font-medium text-muted-foreground hover:text-foreground">
+            <Link key={href} href={href} prefetch={false} className="font-medium text-muted-foreground hover:text-foreground">
               {label}
             </Link>
           ))}

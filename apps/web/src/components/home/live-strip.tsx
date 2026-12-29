@@ -7,13 +7,15 @@ import { NumberTicker } from "@/components/number-ticker";
 import { api } from "@/lib/api";
 import { formatRelativeTime } from "@/lib/format";
 import { useNow } from "@/lib/hooks/use-now";
+import { whenIdle } from "@/lib/idle";
 
 type LiveStats = Pick<StatsResponse, "totalOpen" | "newLastHour" | "newLast24h" | "lastUpdatedAt">;
 
 export function LiveStrip({ initial }: { initial: LiveStats }): React.JSX.Element {
   const [stats, setStats] = useState<LiveStats>(initial);
   const now = useNow();
-  useEffect(() => api.subscribe({}, (e) => e.type === "stats" && setStats(e.stats)), []);
+  // Subscribe once the page is idle: the server-rendered numbers and the next ticker update are the same either way.
+  useEffect(() => whenIdle(() => api.subscribe({}, (e) => e.type === "stats" && setStats(e.stats))), []);
   const updated = stats.lastUpdatedAt ? formatRelativeTime(stats.lastUpdatedAt, now) : null;
   return (
     <p

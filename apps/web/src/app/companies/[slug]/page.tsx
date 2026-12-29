@@ -12,6 +12,7 @@ import { formatCount } from "@/lib/format";
 import { companyTagLabel } from "@/lib/labels";
 import { hostOf } from "@/lib/logos";
 import { CompanyLogo } from "@/components/company/company-logo";
+import { DataProviders } from "@/components/data-providers";
 import { SearchView } from "@/components/jobs/search-view";
 import { SearchSkeleton } from "@/components/jobs/search-skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -76,11 +77,13 @@ export default async function CompanyPage({ params, searchParams }: Props): Prom
           )}
         </div>
       </section>
-      <HydrationBoundary state={state}>
-        <Suspense fallback={<SearchSkeleton withBar={false} withSidebar={false} />}>
-          <SearchView basePath={`/companies/${company.slug}`} preset={preset} showSearchBar={false} showSidebar={false} />
-        </Suspense>
-      </HydrationBoundary>
+      <DataProviders>
+        <HydrationBoundary state={state}>
+          <Suspense fallback={<SearchSkeleton withBar={false} withSidebar={false} />}>
+            <SearchView basePath={`/companies/${company.slug}`} preset={preset} showSearchBar={false} showSidebar={false} />
+          </Suspense>
+        </HydrationBoundary>
+      </DataProviders>
     </>
   );
 }

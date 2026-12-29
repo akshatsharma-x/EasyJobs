@@ -70,6 +70,7 @@ export function CategoryBento({ buckets, skills = {} }: { buckets: FacetBucket[]
           <li key={b.value} className={cn(big && "col-span-2 row-span-2", wide && "col-span-2")}>
             <Link
               href={jobsHref({ category: [category] })}
+              prefetch={false}
               className={cn(
                 "group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md",
                 big && "p-5 sm:p-6",

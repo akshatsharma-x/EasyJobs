@@ -1,0 +1,77 @@
+{
+  "db": "postgres",
+  "dataset": {
+    "jobs": 97054,
+    "open": 95855
+  },
+  "cpus": 12,
+  "node": "v22.24.0",
+  "at": "2026-12-28T06:17:56.186Z",
+  "results": [
+    {
+      "scenario": "/v1/jobs cache off, 1 conn",
+      "connections": 1,
+      "durationS": 20,
+      "requests": 550,
+      "rps": 28,
+      "p50": 19.6,
+      "p95": 144,
+      "p99": 241.2,
+      "max": 280.6,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "/v1/jobs cache off, 4 conn",
+      "connections": 4,
+      "durationS": 20,
+      "requests": 1251,
+      "rps": 63,
+      "p50": 38.2,
+      "p95": 226.7,
+      "p99": 396,
+      "max": 593.2,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "/v1/jobs cache off, 10 conn",
+      "connections": 10,
+      "durationS": 20,
+      "requests": 1143,
+      "rps": 57,
+      "p50": 111.9,
+      "p95": 544.8,
+      "p99": 882.3,
+      "max": 1150.4,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "/v1/suggest cache off, 10 conn",
+      "connections": 10,
+      "durationS": 10,
+      "requests": 15618,
+      "rps": 1562,
+      "p50": 5.8,
+      "p95": 14.7,
+      "p99": 22.4,
+      "max": 54.8,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "/v1/jobs cache on (20 s), 10 conn",
+      "connections": 10,
+      "durationS": 20,
+      "requests": 6530,
+      "rps": 327,
+      "p50": 19.1,
+      "p95": 93.8,
+      "p99": 158.9,
+      "max": 315.7,
+      "non2xx": 0,
+      "errors": 0
+    }
+  ]
+}

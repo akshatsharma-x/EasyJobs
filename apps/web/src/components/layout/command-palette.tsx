@@ -7,6 +7,7 @@ import { Command } from "cmdk";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, Briefcase, Building2, Globe, GraduationCap, House, Info, Laptop, Moon, Search, Sparkles, Sun, Zap } from "lucide-react";
 import { DEFAULT_SEARCH_QUERY } from "@easyjobs/contract";
+import { DataProviders } from "@/components/data-providers";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { CompanyLogo } from "@/components/company/company-logo";
@@ -33,7 +34,16 @@ const itemClass =
 const groupClass =
   "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-subtle-foreground";
 
+/** Public entry: the palette runs React Query for suggestions, so the providers travel in this lazy chunk. */
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }): React.JSX.Element {
+  return (
+    <DataProviders>
+      <CommandPaletteInner open={open} onOpenChange={onOpenChange} />
+    </DataProviders>
+  );
+}
+
+function CommandPaletteInner({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }): React.JSX.Element {
   const router = useRouter();
   const { setTheme } = useTheme();
   const [text, setText] = useState("");

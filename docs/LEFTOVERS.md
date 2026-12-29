@@ -1,12 +1,12 @@
 # Leftovers
 
-Status on 2026-11-26, when the session was closed:
+Status on 2026-12-29:
 
 | Phase | Status |
 |---|---|
 | **W1 · Integrate everything** | Done and pushed. |
-| **W2 · End-to-end verification and data quality** | **Partly done** (this commit). Results are in [qa-report.md](qa-report.md). The open items are listed below. |
-| **W3 · Visual polish and wow pass** | Not started. |
+| **W2 · End-to-end verification and data quality** | **Done and pushed (2026-12-29).** Every item below is closed; results are in [qa-report.md](qa-report.md). The one target that is short on this shared VM is Lighthouse ≥ 95 on `/` and `/jobs` (medians 92 / 92; job page 95) — see qa-report §7 for the numbers, causes and caveats. |
+| **W3 · Visual polish and wow pass** | In progress. |
 | **W4 · Production deploy prep** | Not started. **Deploy nothing and create no accounts without asking the owner first.** |
 
 Work the phases in order: W2 → W3 → W4. Commit and push to `akshatsharma-x/EasyJobs` after each one.
@@ -30,7 +30,9 @@ Work the phases in order: W2 → W3 → W4. Commit and push to `akshatsharma-x/E
 
   An orphaned `tsx watch` worker from W1 kept running for 2 hours. It spooled batches made with an old normalizer and then replayed them (see qa-report §1).
 
-## W2: what's left, in order
+## W2: the original checklist (all done — kept for reference; evidence in qa-report.md)
+
+> Closed 2026-12-29: 33-minute pipeline, manual review down to ≈1.4 %, API contract + load tests, 25/25 real-API E2E, Lighthouse pass (qa-report §4, §7), axe clean, resilience drill + real API-kill drill (§5), registry hygiene (15 boards fixed, 13 companies added from the market list), full `pnpm check` (§6). Notes where the result differs from the plan: `e2e:real` serves on the port of `WEB_ORIGIN` (:3010), the load test misses its 10-connection target (222.6 ms vs 150 ms), and Lighthouse is 92 / 92 / 95 on this VM.
 
 1. **Refresh IBM.** The "Professional → mid" scraper fix only reaches stored jobs on the next IBM run. IBM is still 87% `entry`.
    - With the API running: `pnpm worker once --source ibm`.

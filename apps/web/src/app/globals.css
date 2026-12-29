@@ -12,7 +12,9 @@
   --surface: #fafafa;
   --muted: #f4f4f5;
   --muted-foreground: #52525b;
-  --subtle-foreground: #71717a;
+  /* Darker than zinc-500 (#71717a) so secondary text still clears WCAG AA 4.5:1 on the selected card's
+     brand-tinted surface (bg-brand-soft over white) — axe flagged the posted-time <time> there. */
+  --subtle-foreground: #6b6b74;
   --card: #ffffff;
   --popover: #ffffff;
   --border: #e6e6e9;
@@ -91,7 +93,7 @@
   --color-danger: var(--danger);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -309,6 +311,16 @@
 }
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+/* Home "Just posted" feed: a newly arrived row slides in with a soft live-soft flash (CSS only). */
+@keyframes jp-fresh {
+  0% { opacity: 0; transform: translateY(-10px); background-color: var(--live-soft); }
+  55% { opacity: 1; background-color: var(--live-soft); }
+  100% { opacity: 1; transform: none; background-color: transparent; }
+}
+.jp-fresh {
+  animation: jp-fresh 2.2s var(--ease-out-soft) both;
 }
 
 /* Logo marquee: grayscale → colour on hover */

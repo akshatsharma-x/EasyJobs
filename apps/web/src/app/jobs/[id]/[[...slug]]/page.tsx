@@ -59,11 +59,11 @@ export default async function JobPage({ params }: Props): Promise<React.JSX.Elem
       )}
       <div className="container-page pb-28 pt-6 lg:pb-16">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] text-muted-foreground">
-          <Link href="/jobs" className="hover:text-foreground">
+          <Link href="/jobs" prefetch={false} className="hover:text-foreground">
             Jobs
           </Link>
           <ChevronRight className="size-3.5 text-subtle-foreground" />
-          <Link href={`/companies/${job.company.slug}`} className="hover:text-foreground">
+          <Link href={`/companies/${job.company.slug}`} prefetch={false} className="hover:text-foreground">
             {job.company.name}
           </Link>
           <ChevronRight className="size-3.5 text-subtle-foreground" />
@@ -137,7 +137,7 @@ export default async function JobPage({ params }: Props): Promise<React.JSX.Elem
                   </div>
                 )}
                 <div className="mt-4 flex items-center justify-between text-[13px]">
-                  <Link href={`/companies/${company.slug}`} className="font-medium text-brand-text hover:underline">
+                  <Link href={`/companies/${company.slug}`} prefetch={false} className="font-medium text-brand-text hover:underline">
                     {formatCount(company.openJobs)} open roles
                   </Link>
                   {company.careersUrl && (

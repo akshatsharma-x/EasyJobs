@@ -86,7 +86,7 @@ Front | front.com | product | San Francisco, US | - | gh:frontapp
 Gong | gong.io | product unicorn | San Francisco, US | in | gh:gongio
 Outreach | outreach.io | product unicorn | Seattle, US | - | gh:outreach
 Highspot | highspot.com | product unicorn | Seattle, US | in | gh:highspot
-Seismic | seismic.com | product unicorn | San Diego, US | in | gh:seismic
+Seismic | seismic.com | product unicorn | San Diego, US | in | cu:https://www.seismic.com/careers/job-listings/
 Gainsight | gainsight.com | product | San Francisco, US | in | gh:gainsight
 Sprinklr | sprinklr.com | product gcc | New York, US | in p1 | wd:https://sprinklr.wd1.myworkdayjobs.com/careers
 Medallia | medallia.com | product | San Francisco, US | in | -
@@ -129,7 +129,7 @@ Gartner | gartner.com | mnc consulting gcc | Stamford, US | in p1 | wd:https://g
 Verisk | verisk.com | mnc product gcc | Jersey City, US | in | wd:https://verisk.wd5.myworkdayjobs.com/Verisk
 Guidewire Software | guidewire.com | product gcc | San Mateo, US | in | gh:guidewire | Guidewire
 Duck Creek Technologies | duckcreek.com | product gcc | Boston, US | in | -
-Epic Systems | epic.com | product | Verona, US | - | -
+Epic Systems | epic.com | product | Verona, US | - | cu:https://careers.epic.com/
 Cerner | cerner.com | product | Kansas City, US | in | -
 Veeva Systems | veeva.com | product mnc | Pleasanton, US | in | lv:veeva | Veeva
 IQVIA | iqvia.com | mnc gcc | Durham, US | in p1 | wd:https://iqvia.wd1.myworkdayjobs.com/IQVIA

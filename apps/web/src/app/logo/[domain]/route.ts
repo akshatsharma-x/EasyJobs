@@ -1,8 +1,10 @@
 /**
- * Same-origin company logo proxy: logo.dev (when LOGO_DEV_TOKEN is set, server-side only) → Google favicon.
- * Missing / default / low-res (< 32 px) icons return a 1×1 transparent PNG (200), which the client turns into a
- * monogram — so the browser never logs 404s and blurry favicons never reach the UI. Responses are cached.
+ * Same-origin company logo proxy: logo.dev (when LOGO_DEV_TOKEN is set, server-side only) → Google favicon →
+ * monogram SVG (`?name=<company name>`, same letters/colours as the CSS monogram). Missing / low-res (< 32 px)
+ * icons fall back to the monogram instead of a broken image, so the browser never logs 404s and logos need no
+ * client-side state. Without `name` the fallback stays a 1×1 transparent PNG. Responses are cached.
  */
+import { monogram } from "@/lib/logos";
 const TRANSPARENT_PNG = Uint8Array.from(
   atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="),
   (c) => c.charCodeAt(0),
@@ -58,8 +60,22 @@ async function resolveLogo(domain: string): Promise<CachedLogo> {
   return { body: TRANSPARENT_PNG, type: "image/png", source: "none" };
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ domain: string }> }): Promise<Response> {
+const encoder = new TextEncoder();
+
+/** Deterministic monogram tile (same letters + hue as the inline CSS fallback) as a tiny SVG. */
+function monogramSvg(name: string): Uint8Array {
+  const m = monogram(name);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<rect width="64" height="64" fill="hsl(${m.hue} 70% 96%)"/>` +
+    `<text x="32" y="34" text-anchor="middle" dominant-baseline="central" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="23" font-weight="600" fill="hsl(${m.hue} 60% 26%)">${m.letters}</text>` +
+    `</svg>`;
+  return encoder.encode(svg);
+}
+
+export async function GET(request: Request, { params }: { params: Promise<{ domain: string }> }): Promise<Response> {
   const domain = decodeURIComponent((await params).domain).trim().toLowerCase().replace(/^www\./, "");
+  const name = new URL(request.url).searchParams.get("name")?.replace(/[^\p{L}\p{N} .&'-]/gu, "").trim().slice(0, 60) ?? "";
   let logo: CachedLogo;
   if (!DOMAIN_RE.test(domain)) logo = { body: TRANSPARENT_PNG, type: "image/png", source: "invalid" };
   else {
@@ -69,6 +85,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ dom
       if (memory.size >= MAX_ENTRIES) memory.delete(memory.keys().next().value ?? "");
       memory.set(domain, logo);
     }
+  }
+  if (logo.source === "none" && name) {
+    return new Response(monogramSvg(name).slice().buffer, {
+      headers: {
+        "content-type": "image/svg+xml; charset=utf-8",
+        "cache-control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
+        "x-logo-source": "monogram",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'none'; sandbox",
+      },
+    });
   }
   return new Response(logo.body.slice().buffer, {
     headers: {

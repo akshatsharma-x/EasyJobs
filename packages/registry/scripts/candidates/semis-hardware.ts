@@ -22,9 +22,9 @@ Ansys | ansys.com | mnc product gcc | Canonsburg, US | in | wd:https://ansys.wd1
 Arm | arm.com | mnc product gcc | Cambridge, GB | in p1 | wd:https://arm.wd1.myworkdayjobs.com/Careers | ARM Holdings
 Western Digital | westerndigital.com | mnc product gcc | San Jose, US | in | wd:https://wdc.wd1.myworkdayjobs.com/WD_Careers
 Seagate Technology | seagate.com | mnc product gcc | Dublin, IE | in | wd:https://seagatecareers.wd1.myworkdayjobs.com/careers | Seagate
-SanDisk | sandisk.com | mnc product gcc | Milpitas, US | in | -
+SanDisk | sandisk.com | mnc product gcc | Milpitas, US | in | av:https://avature.sandisk.com/Careers url:https://www.sandisk.com/careers/jobs-at-sandisk
 GlobalFoundries | gf.com | mnc product gcc | Malta, US | in | wd:https://globalfoundries.wd1.myworkdayjobs.com/External
-Tata Electronics | tataelectronics.com | product | Bengaluru, IN | in p1 | -
+Tata Electronics | tataelectronics.com | product | Bengaluru, IN | in p1 | sf:https://careers.tataelectronics.com/ url:https://careers.tataelectronics.com/search/
 MediaTek | mediatek.com | mnc product gcc | Hsinchu, TW | in | -
 Samsung Semiconductor | semiconductor.samsung.com | mnc product gcc | San Jose, US | in | -
 SK hynix | skhynix.com | mnc product | Icheon, KR | - | -

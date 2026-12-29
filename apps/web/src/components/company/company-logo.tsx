@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useMemo, useRef, useState } from "react";
 import { logoSources, monogram, type LogoSubject } from "@/lib/logos";
 import { cn } from "@/lib/cn";
 
@@ -20,55 +17,29 @@ export interface CompanyLogoProps {
   className?: string;
   /** Eager-load above-the-fold logos. */
   priority?: boolean;
-  /** Decorative / below-the-fold: don't request the image until the browser is idle after hydration. */
+  /** Kept for call-site compatibility (all non-priority logos are lazy now). */
   defer?: boolean;
 }
 
-function useIdle(enabled: boolean): boolean {
-  const [idle, setIdle] = useState(!enabled);
-  useEffect(() => {
-    if (!enabled) return;
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setIdle(true), { timeout: 1500 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const t = setTimeout(() => setIdle(true), 300);
-    return () => clearTimeout(t);
-  }, [enabled]);
-  return idle;
-}
-
 /**
- * White rounded-square tile with a hairline border (so low-res favicons still look crisp).
- * Sources: logoUrl → favicon → deterministic monogram. Fixed size → zero CLS.
+ * Company logo tile. Stateless on purpose: it renders the same from server components and inside client cards,
+ * with no hooks, effects or image state — hydration only carries the final markup. The same-origin proxy
+ * (/logo/<domain>?name=…) resolves logo.dev → favicon → monogram SVG server-side, so every tile is one <img>
+ * with a fixed size (zero layout shift, no 404s, no blurry favicon fallbacks). Companies without a domain or
+ * logo URL get the CSS monogram inline.
  */
-export function CompanyLogo({ company, size = 40, className, priority = false, defer = false }: CompanyLogoProps): React.JSX.Element {
-  const ready = useIdle(defer);
-  const sources = useMemo(() => logoSources(company), [company]);
-  const [index, setIndex] = useState(0);
-  const [natural, setNatural] = useState<number | null>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const src = sources[index];
-
-  // Errors/loads that fire before hydration are missed by React — check on mount.
-  // A 1×1 image is the proxy's "no usable logo" answer → next source / monogram.
-  useEffect(() => {
-    const img = imgRef.current;
-    if (!img || !img.complete) return;
-    if (img.naturalWidth <= 1) setIndex((i) => i + 1);
-    else setNatural(img.naturalWidth);
-  }, [src]);
-
+export function CompanyLogo({ company, size = 40, className, priority = false }: CompanyLogoProps): React.JSX.Element {
   const tile = cn(
     "relative grid shrink-0 place-items-center overflow-hidden border border-black/[0.08] bg-white dark:border-white/10",
     TILE[size],
     className,
   );
+  const first = logoSources(company)[0];
+  const proxied = first?.startsWith("/logo/") ? first : null;
+  const direct = first && !proxied ? first : null;
+  const name = company.name.slice(0, 60);
 
-  if (src && !ready) return <span aria-hidden="true" className={tile} />;
-
-  if (!src) {
+  if (!proxied && !direct) {
     const m = monogram(company.name);
     return (
       <span
@@ -83,15 +54,12 @@ export function CompanyLogo({ company, size = 40, className, priority = false, d
     );
   }
 
-  // Small favicons are drawn at (close to) their natural size so they never look blurry.
-  const inner = natural !== null && natural < size ? Math.max(Math.round(size * 0.5), Math.min(natural, Math.round(size * 0.62))) : Math.round(size * 0.68);
-
+  const inner = Math.round(size * 0.68);
+  const src = proxied ? `${proxied}?name=${encodeURIComponent(name)}` : (direct as string);
   return (
-    <span className={tile}>
+    <span aria-hidden="true" className={tile}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        ref={imgRef}
-        key={src}
         src={src}
         alt=""
         width={inner}
@@ -101,15 +69,6 @@ export function CompanyLogo({ company, size = 40, className, priority = false, d
         draggable={false}
         style={{ width: inner, height: inner }}
         className="object-contain"
-        onLoad={(e) => {
-          const w = e.currentTarget.naturalWidth;
-          if (w <= 1) setIndex((i) => i + 1);
-          else setNatural(w);
-        }}
-        onError={() => {
-          setNatural(null);
-          setIndex((i) => i + 1);
-        }}
       />
     </span>
   );

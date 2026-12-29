@@ -80,10 +80,10 @@ Helper scripts in `scripts/` (all optional):
 
 **Design system (`src/app/globals.css`).**
 - **Palette:** a neutral zinc base and one cobalt accent (`--brand`), with green reserved for New/Live. Light and dark themes both meet AA contrast.
-- **Type and spacing:** Geist Sans and Geist Mono (subset variable fonts in `src/fonts/`, OFL), an 8-pt rhythm, hairline borders and 12–16 px radii.
+- **Type and spacing:** Geist Sans (subset variable font in `src/fonts/`, OFL, preloaded) for text; the system monospace stack with `tabular-nums` for numbers, salaries and timestamps; an 8-pt rhythm, hairline borders and 12–16 px radii.
 - **Interaction:** all motion respects `prefers-reduced-motion`. Filters use native, accessible controls: `<details>` sections, checkboxes, a `role="switch"` checkbox, a range slider and a `<select>` for sort.
 
-**Logos.** The order is `company.logoUrl`, then the same-origin `/logo/<domain>` proxy, then a deterministic monogram. The proxy tries logo.dev, then `https://www.google.com/s2/favicons?domain=<domain>&sz=128`, caching for 7 days. Missing or low-res icons (< 32 px) come back as a 1×1 PNG, and the tile turns them into the monogram. This means no browser 404s and no blurry favicons. Logos always sit on a white rounded tile with a hairline border.
+**Logos.** The order is `company.logoUrl`, then the same-origin `/logo/<domain>` proxy, then a deterministic monogram. The proxy tries logo.dev, then `https://www.google.com/s2/favicons?domain=<domain>&sz=128`, caching for 7 days; when no icon exists it returns the monogram SVG itself (`?name=`), so a tile is always exactly one `<img>` with a fixed size. `CompanyLogo` is stateless and renders the same on the server and inside client cards: no hooks, no effects, no hydration work, no browser 404s and no blurry favicons. Logos always sit on a white rounded tile with a hairline border.
 
 ## Keyboard
 
@@ -99,11 +99,13 @@ Helper scripts in `scripts/` (all optional):
 
 ## Performance
 
-These choices were measured with Lighthouse 12 mobile:
-- Variable fonts are subset to about 36 KB each and both preloaded. Otherwise Mono is discovered from the CSS and adds a round trip.
-- JS-heavy primitives are lazy-loaded or replaced with native elements: the vaul sheets, the report dialog, sonner, cmdk and the motion layout features.
-- Decorative logos load when the browser is idle.
+These choices were measured with Lighthouse 12 mobile (the full before/after is in `docs/qa-report.md` §4 and §7):
+- **Route-level data providers.** The root layout only mounts the theme, the saved-store rehydrate and an on-demand toaster. React Query and nuqs live in `components/data-providers.tsx` and mount only on `/jobs`, presets, `/companies`, company pages and the lazy command palette, so the home route ships neither.
+- **Nothing heavy on first paint.** `sonner` + `<Toaster/>` load on the first `notify()`; the report dialog, vaul sheets, cmdk and smart-submit are dynamic imports; live SSE subscriptions wait for `requestIdleCallback` (`lib/idle.ts`); non-card links use `prefetch={false}`.
+- **No animation library on the home feed.** New "Just posted" rows use a CSS keyframe and a tiny Web Animations API FLIP pass instead of `motion/react` (48 KB).
+- **One web font.** Geist Sans is subset to 36 KB and preloaded with a size-adjusted Arial fallback (CLS 0). Numbers use the system monospace stack; Geist Mono sat on the critical path of every text LCP without ever being the LCP element.
+- **Stateless logos.** `CompanyLogo` is a single `<img>` to `/logo/<domain>?name=…`; the proxy bakes the monogram when there is no icon.
 - Turbopack chunk merging is enabled (`experimental.turbopackChunking`).
 - CSS is *not* inlined: Next would duplicate it in the RSC payload.
 
-See `docs/status/P01.md` for the numbers.
+See `docs/qa-report.md` §7 for the numbers and the remaining gap.
