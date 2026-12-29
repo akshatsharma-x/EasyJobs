@@ -77,11 +77,15 @@ Helper scripts in `scripts/` (all optional):
 - `/saved` (tracker with CSV export)
 - `/about`, 404 and error pages
 - `sitemap.xml`, `robots.txt`, `manifest.webmanifest`
+- Generated brand assets: `/icon` (PNG favicon), `/apple-icon`, `/icons/icon-192`, `/icons/icon-512`, `/icons/icon-maskable-512`, `/opengraph-image` and `/og/jobs/[id]` (all via `next/og` from the same mark as `icon.svg`)
 
 **Design system (`src/app/globals.css`).**
 - **Palette:** a neutral zinc base and one cobalt accent (`--brand`), with green reserved for New/Live. Light and dark themes both meet AA contrast.
 - **Type and spacing:** Geist Sans (subset variable font in `src/fonts/`, OFL, preloaded) for text; the system monospace stack with `tabular-nums` for numbers, salaries and timestamps; an 8-pt rhythm, hairline borders and 12–16 px radii.
-- **Interaction:** all motion respects `prefers-reduced-motion`. Filters use native, accessible controls: `<details>` sections, checkboxes, a `role="switch"` checkbox, a range slider and a `<select>` for sort.
+- **Motion:** CSS keyframes + Web Animations API + rAF only (no animation library on the search/home critical paths): hero counters and facet/tab counts tick with `NumberTicker` (fixed-width, no layout shift), result cards FLIP when a filter changes, new cards fade up, the bookmark pops on save, new "Just posted" rows flash in. Everything respects `prefers-reduced-motion`; the server-rendered list never animates on first paint.
+- **Interaction:** filters use native, accessible controls: `<details>` sections, checkboxes, a `role="switch"` checkbox, a range slider and a `<select>` for sort. `?` or the `Shortcuts` button in the `/jobs` toolbar opens the keyboard-shortcut popover.
+- **Job posting edge cases:** long titles/company names truncate or wrap at word boundaries, 10+ locations collapse to "first 3 +N more" (full list in the tooltip), missing logos fall back to the baked monogram, missing/non-INR salaries use the shared formatter, closed jobs replace the Apply CTA with "View original posting" and hide the sticky mobile bar, and postings tagged `suspicious` show a scam-guard callout on the job page and in the split preview.
+- The full W3 before/after critique is in [`docs/design-review.md`](../../docs/design-review.md).
 
 **Logos.** The order is `company.logoUrl`, then the same-origin `/logo/<domain>` proxy, then a deterministic monogram. The proxy tries logo.dev, then `https://www.google.com/s2/favicons?domain=<domain>&sz=128`, caching for 7 days; when no icon exists it returns the monogram SVG itself (`?name=`), so a tile is always exactly one `<img>` with a fixed size. `CompanyLogo` is stateless and renders the same on the server and inside client cards: no hooks, no effects, no hydration work, no browser 404s and no blurry favicons. Logos always sit on a white rounded tile with a hairline border.
 
@@ -95,6 +99,7 @@ Helper scripts in `scripts/` (all optional):
 | `s` | Save or unsave |
 | `o` | Open the apply link |
 | `Esc` | Close the preview |
+| `?` | Toggle the keyboard-shortcuts popover on `/jobs` |
 | `⌘K` / `Ctrl+K` | Command palette (search, presets, companies, pages, theme) |
 
 ## Performance

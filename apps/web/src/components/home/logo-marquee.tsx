@@ -5,16 +5,16 @@ import { CompanyLogo } from "@/components/company/company-logo";
 /** Infinite logo marquee: grayscale → colour on hover; pauses on hover; static with reduced motion. */
 export function LogoMarquee({ companies }: { companies: CompanySummary[] }): React.JSX.Element {
   const row = (hidden: boolean): React.JSX.Element => (
-    <ul className="flex shrink-0 items-center gap-10 pr-10" aria-hidden={hidden || undefined}>
+    <ul className="flex shrink-0 items-center gap-9 pr-9" aria-hidden={hidden || undefined}>
       {companies.map((c) => (
         <li key={c.slug}>
           <Link
             href={`/companies/${c.slug}`}
             prefetch={false}
             tabIndex={hidden ? -1 : undefined}
-            className="logo-mono flex items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-[-0.01em] text-foreground"
+            className="logo-mono flex items-center gap-2.5 rounded-lg text-[14.5px] font-semibold tracking-[-0.01em] text-foreground"
           >
-            <CompanyLogo company={{ name: c.name, domain: c.domain, logoUrl: c.logoUrl }} size={32} defer />
+            <CompanyLogo company={{ name: c.name, domain: c.domain, logoUrl: c.logoUrl }} size={28} defer />
             {c.name}
           </Link>
         </li>

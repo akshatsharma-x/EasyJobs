@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Maximize2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { jobPath, type JobListItem } from "@easyjobs/contract";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { jobOptions } from "@/lib/query-keys";
 import { ApplyLink, ReportButton, SaveButton, ShareButton } from "./job-actions";
 import { applyLabel } from "@/lib/logos";
-import { ClosedBanner, JobDescription, JobFacts, JobSkills, JobSources, JobTitleBlock } from "./job-detail";
+import { ClosedBanner, JobDescription, JobFacts, JobSkills, JobSources, JobTitleBlock, SuspiciousBanner } from "./job-detail";
 
 /** Sticky detail preview of the split view (mail-client style). */
 export function JobPreview({ job }: { job: JobListItem | null }): React.JSX.Element {
@@ -27,26 +26,31 @@ export function JobPreview({ job }: { job: JobListItem | null }): React.JSX.Elem
   return (
     <article aria-label={`${job.title} at ${job.company.name}`} data-testid="job-preview" className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div className="scroll-quiet flex-1 overflow-y-auto overscroll-contain p-6" key={job.id}>
-        <div className="relative">
-          <JobTitleBlock job={job} as="h2" size="md" />
-          <Button asChild variant="ghost" size="icon-sm" className="absolute -right-2 -top-2">
-            <Link href={jobPath(job)} prefetch={false} aria-label="Open full page" title="Open full page">
-              <Maximize2 className="size-4" />
-            </Link>
-          </Button>
-        </div>
+        <JobTitleBlock job={job} as="h2" size="md" />
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <ApplyLink job={job} size="md" label={applyLabel(job)} />
+          <ApplyLink job={job} size="md" label={applyLabel(job)} variant={full?.status === "closed" ? "outline" : "primary"} />
           <SaveButton job={job} variant="full" className="h-9 px-3.5 text-sm" />
+          <Link
+            href={jobPath(job)}
+            prefetch={false}
+            className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Full page <ArrowUpRight className="size-3.5" />
+          </Link>
         </div>
-        {full && <div className="mt-4"><ClosedBanner job={full} /></div>}
+        {full && (
+          <div className="mt-4 grid gap-3">
+            <SuspiciousBanner job={full} />
+            <ClosedBanner job={full} />
+          </div>
+        )}
         <div className="mt-6">
           <JobFacts job={{ ...job, ...full }} columns={2} />
         </div>
         <div className="mt-6">
           <JobSkills job={job} />
         </div>
-        <section className="mt-7" aria-label="Job description">
+        <section className="mt-7 border-t border-border pt-6" aria-label="Job description">
           {isPending ? (
             <div className="grid gap-2.5">
               <Skeleton className="h-4 w-1/3" />

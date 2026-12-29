@@ -5,11 +5,15 @@ Status on 2026-12-29:
 | Phase | Status |
 |---|---|
 | **W1 · Integrate everything** | Done and pushed. |
-| **W2 · End-to-end verification and data quality** | **Done and pushed (2026-12-29).** Every item below is closed; results are in [qa-report.md](qa-report.md). The one target that is short on this shared VM is Lighthouse ≥ 95 on `/` and `/jobs` (medians 92 / 92; job page 95) — see qa-report §7 for the numbers, causes and caveats. |
-| **W3 · Visual polish and wow pass** | In progress. |
-| **W4 · Production deploy prep** | Not started. **Deploy nothing and create no accounts without asking the owner first.** |
+| **W2 · End-to-end verification and data quality** | **Done (2026-12-29).** Every item below is closed; results are in [qa-report.md](qa-report.md). The one target that is short on this shared VM is Lighthouse ≥ 95 on `/` and `/jobs` (medians 92 / 92; job page 95) — see qa-report §7 for the numbers, causes and caveats. Commit `3152d5a` on branch `w2-w3-verification`. |
+| **W3 · Visual polish and wow pass** | **Done (2026-12-29).** 25/25 design-review findings fixed, signature moments and edge cases landed, before/after screenshots re-shot. Committed on branch `w2-w3-verification` on top of W2. Details below and in [design-review.md](design-review.md). |
+| **W4 · Production deploy prep** | **Next — not started.** **Deploy nothing and create no accounts without asking the owner first.** |
 
-Work the phases in order: W2 → W3 → W4. Commit and push to `akshatsharma-x/EasyJobs` after each one.
+Work the phases in order: W2 → W3 → W4. W2 and W3 are in one branch/PR (`w2-w3-verification` → `main`): this
+environment had no GitHub credentials, so the branch is committed locally and the owner pushes it and opens the PR
+(`git push -u origin w2-w3-verification`, then
+https://github.com/akshatsharma-x/EasyJobs/compare/main...w2-w3-verification?expand=1). W4 goes on its own branch/PR
+after that merges (or stacks on it).
 
 ## Before you start (this machine)
 
@@ -91,28 +95,44 @@ Known source-data limits stay as they are; they're documented in qa-report §2:
 - Aggregators sometimes claim "0 years".
 - Many IBM and consulting descriptions state no years at all.
 
-## W3: visual polish and wow pass (not started)
+## W3: visual polish and wow pass (done 2026-12-29)
 
-Change only `apps/web`, unless a data fix is required.
+> **Result:** all 25 findings in [design-review.md](design-review.md) fixed; before/after sets in
+> `apps/web/screenshots/before/` and `apps/web/screenshots/after/` (32 shots each: home, `/jobs` with active filters,
+> job page, `/companies`, `/saved`, empty search, 404 and the `/saved` loading state × 1440×900 / 390×844 × light / dark).
+> No new dependencies and no contract/API changes; everything is `apps/web` (plus a `format.ts` helper and its test).
+> W3 added one unit test (`summarizeLocations`), so `@easyjobs/web` is at 156 tests.
+>
+> **Signature moments landed:** hero `LiveStrip` counters count up on first paint and tick on every SSE update
+> (`NumberTicker`, fixed-width `ch` reservation); "Just posted" keeps its CSS/WAAPI slide-in; result cards FLIP with
+> WAAPI when filters change and new cards fade up with `card-in`; level-tab and facet counts tick with `NumberTicker`
+> (the result total stays instant — the real-API E2E asserts its exact text); the bookmark pops (`save-pop`) on save;
+> a visible `Shortcuts` button + `?` hotkey opens the shortcut popover; OG cards + PNG app icons + PWA manifest are
+> generated with `next/og` from the brand mark.
+>
+> **Edge cases covered:** long titles/company names (`[overflow-wrap:anywhere]`, truncation), 10+ locations
+> (`summarizeLocations`, wide facts cell, full list in `title`), missing logos (baked monogram), missing/non-INR salary
+> (shared formatter), HTML-heavy descriptions (68ch measure, scrollable `table`/`pre`, nested lists, `h2` rhythm),
+> closed jobs (banner + outline "View original posting" CTA + note, sticky mobile bar hidden, similar jobs below),
+> suspicious jobs (`SuspiciousBanner` callout on the job page and in the split preview).
+>
+> **Verification (final tree):** web typecheck clean; 156 web unit tests pass; real-API E2E 25/25 (incl. axe light + dark,
+> real live-pill ingest); full `pnpm check` green (typecheck clean, **2,937 passed / 54 skipped / 0 failed**, lint 14
+> packages clean); generated assets fetched from the production build
+> (`/icon`, `/apple-icon`, `/icons/icon-192|512|maskable-512`, `/opengraph-image`, `/og/jobs/[id]`, `/manifest.webmanifest`).
 
-1. **Before screenshots.** Shoot every page at 1440×900 and 390×844, in light and dark, including empty, loading and error states. Save them to `apps/web/screenshots/before/`. There is a screenshot config: `pnpm --filter @easyjobs/web screenshots`.
-2. **Design review.** Write the top 25 issues to `docs/design-review.md`, then fix them all.
-3. **Signature moments:**
-   - a live counter ticker in the hero, and the "just posted" feed animation;
-   - layout-animated filter transitions, with number tickers on facet counts;
-   - a delightful save interaction, and keyboard hints;
-   - a crisp OG image template, a favicon, app icons and a PWA manifest.
-4. **Real-data edge cases:**
-   - very long titles and company names;
-   - 10 or more locations;
-   - missing logos;
-   - no salary, and non-INR currencies;
-   - HTML-heavy descriptions;
-   - closed jobs: a banner plus similar jobs;
-   - suspicious jobs: a warning callout.
-5. **Performance:** zero CLS, LCP under 2 s on throttled mobile, a JS budget per route, logo caching and route prefetching.
-6. **After screenshots.** Re-shoot into `apps/web/screenshots/after/`, compare side by side, and iterate.
-7. **Commit and push.**
+1. **Before screenshots.** Done — `SHOT_SET=before` → 32/32 in `screenshots/before/`.
+2. **Design review.** Done — top 25 in `docs/design-review.md`, all fixed.
+3. **Signature moments.** Done — see above.
+4. **Real-data edge cases.** Done — see above.
+5. **Performance.** Zero CLS preserved (no layout-changing animations; tickers reserve width; skeleton mirrors the saved
+   layout); the W2 performance pass is untouched (no new libraries, `prefetch={false}` kept, mock logo caching kept).
+   LCP on throttled mobile remains the documented W2 number (qa-report §7); W3 adds no critical-path JS or fonts.
+6. **After screenshots.** Done — 32/32 in `screenshots/after/`, compared side by side with `before/`; the `/jobs` shots
+   were re-taken once after the last tweak (active-filter chips always own a full row, so "Clear all" stays on that row).
+7. **Commit and push.** Committed on branch `w2-w3-verification` (W2 + W3). Push is pending an owner-run
+   `git push -u origin w2-w3-verification` (no GitHub credentials in this environment), then open the PR from the
+   branch into `main` and merge it there.
 
 ## W4: production deploy prep (not started)
 

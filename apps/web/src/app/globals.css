@@ -47,8 +47,8 @@
   --subtle-foreground: #8b8b94;
   --card: #0f0f12;
   --popover: #121216;
-  --border: #232328;
-  --border-strong: #34343b;
+  --border: #26262c;
+  --border-strong: #3a3a42;
   --input: #2a2a30;
 
   --brand: #2b5cff;
@@ -323,13 +323,33 @@ details > summary::-webkit-details-marker {
   animation: jp-fresh 2.2s var(--ease-out-soft) both;
 }
 
+/* Save button: the bookmark pops when a job is saved. */
+@keyframes save-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35) rotate(-10deg); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.save-pop {
+  animation: save-pop 440ms var(--ease-spring);
+}
+
+/* New cards entering a filtered result list (the ones that already existed glide via the WAAPI FLIP pass). */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.card-in {
+  animation: card-in 300ms var(--ease-out-soft) both;
+}
+
 /* Logo marquee: grayscale → colour on hover */
 .marquee-track:hover {
   animation-play-state: paused;
 }
 .logo-mono {
   filter: grayscale(1);
-  opacity: 0.7;
+  opacity: 0.62;
   transition: filter 200ms ease, opacity 200ms ease;
 }
 .logo-mono:hover,
@@ -344,6 +364,7 @@ details > summary::-webkit-details-marker {
   font-size: 0.9375rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
+  max-width: 68ch;
 }
 .prose-job > :first-child {
   margin-top: 0;
@@ -360,6 +381,15 @@ details > summary::-webkit-details-marker {
 .prose-job h1,
 .prose-job h2 {
   font-size: 1.125rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.8em;
+  margin-top: 2em;
+}
+.prose-job > h1:first-child,
+.prose-job > h2:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
 }
 .prose-job h3 {
   font-size: 1rem;
@@ -398,7 +428,8 @@ details > summary::-webkit-details-marker {
   list-style: decimal;
 }
 .prose-job li {
-  margin: 0.35em 0;
+  margin: 0.3em 0;
+  line-height: 1.62;
   color: color-mix(in srgb, var(--foreground) 86%, var(--background));
 }
 .prose-job li::marker {
@@ -430,10 +461,32 @@ details > summary::-webkit-details-marker {
   padding: 0.1em 0.35em;
   border-radius: 4px;
 }
+.prose-job pre {
+  margin: 1em 0;
+  padding: 0.9em 1em;
+  border-radius: 10px;
+  background: var(--muted);
+  overflow-x: auto;
+  font-size: 0.82em;
+  line-height: 1.55;
+}
+.prose-job pre code {
+  background: none;
+  padding: 0;
+}
 .prose-job table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
+}
+.prose-job ul ul,
+.prose-job ol ol,
+.prose-job ul ol,
+.prose-job ol ul {
+  margin: 0.35em 0 0.35em;
 }
 .prose-job th,
 .prose-job td {

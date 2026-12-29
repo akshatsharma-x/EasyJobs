@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchX } from "lucide-react";
+import { ArrowRight, SearchX } from "lucide-react";
 import { LABELS, type Facets, type SearchQuery } from "@easyjobs/contract";
 import { Button } from "@/components/ui/button";
 import { formatCount } from "@/lib/format";
@@ -56,7 +56,9 @@ export function relaxations(query: SearchQuery, facets: Facets | undefined): Sug
   if (query.posted !== "any") out.push({ label: "Any posting date", count: null, patch: { posted: null } });
   if (query.salaryMin) out.push({ label: "Remove minimum pay", count: null, patch: { salaryMin: null } });
   if (query.exp !== undefined) out.push({ label: "Remove experience filter", count: null, patch: { exp: null } });
-  if (query.q) out.push({ label: `Clear search “${query.q}”`, count: null, patch: { q: null } });
+  // "Remove search …" keeps the other filters (the primary button below clears everything), and leaves
+  // "Clear search" as the unique accessible name for that primary action.
+  if (query.q) out.push({ label: `Remove search “${query.q}”`, count: null, patch: { q: null } });
   return out.sort((a, b) => (b.count ?? -1) - (a.count ?? -1)).slice(0, 5);
 }
 
@@ -72,12 +74,18 @@ export function EmptyState({
   onClear: () => void;
 }): React.JSX.Element {
   const suggestions = relaxations(query, facets);
+  const q = query.q?.trim();
+  const shownQ = q && q.length > 36 ? `${q.slice(0, 35).trimEnd()}…` : q;
+  const extraFilters = [query.level, query.type, query.mode, query.category, query.company, query.location, query.skills, query.tag, query.ctype, query.source, query.batch].some(
+    (v) => Array.isArray(v) && v.length > 0,
+  );
+  const heading = shownQ ? `No jobs match “${shownQ}”${extraFilters ? " with these filters" : ""}` : "No jobs match all of that";
   return (
     <div className="rounded-2xl border border-dashed border-border px-6 py-12 text-center" data-testid="empty-state">
-      <div className="mx-auto grid size-11 place-items-center rounded-xl bg-muted text-muted-foreground">
+      <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand-text">
         <SearchX className="size-5" />
       </div>
-      <h2 className="mt-4 text-[17px] font-semibold">No jobs match all of that</h2>
+      <h2 className="mt-4 text-[18px] font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">{heading}</h2>
       <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
         New roles arrive every few minutes — or loosen one filter:
       </p>
@@ -88,19 +96,25 @@ export function EmptyState({
               <button
                 type="button"
                 onClick={() => onApply(s.patch)}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-left text-sm transition-[border-color,transform] duration-150 hover:-translate-y-px hover:border-border-strong"
+                className="group flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-left text-sm transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-px hover:border-border-strong hover:shadow-sm"
               >
-                <span className="font-medium">{s.label}</span>
-                {s.count !== null && (
-                  <span className="font-mono text-[12.5px] text-muted-foreground tabular">→ {formatCount(s.count)} jobs</span>
-                )}
+                <span className="min-w-0 truncate font-medium">{s.label}</span>
+                <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+                  {s.count !== null && <span className="font-mono text-[12.5px] tabular">{formatCount(s.count)} jobs</span>}
+                  <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </span>
               </button>
             </li>
           ))}
         </ul>
       )}
-      <Button variant="outline" className="mt-6" onClick={onClear}>
-        Clear all filters
+      <Button
+        variant={q ? "primary" : "outline"}
+        className="mt-6"
+        // With a query, the primary action clears only the search text (`clearAll` intentionally keeps q and sort).
+        onClick={q ? () => onApply({ q: null }) : onClear}
+      >
+        {q ? "Clear search" : "Clear all filters"}
       </Button>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useRef, type KeyboardEvent } from "react";
 import type { ExperienceLevel, Facets } from "@easyjobs/contract";
-import { formatCount } from "@/lib/format";
+import { NumberTicker } from "@/components/number-ticker";
 import { cn } from "@/lib/cn";
 
 export const LEVEL_TABS: { id: string; label: string; levels: ExperienceLevel[] }[] = [
@@ -56,7 +56,7 @@ export function LevelTabs({
       role="tablist"
       aria-label="Experience level"
       onKeyDown={onKeyDown}
-      className="scroll-quiet -mx-1 flex gap-1 overflow-x-auto px-1 pb-px [scrollbar-width:none] max-md:pr-8 max-md:[mask-image:linear-gradient(to_right,#000_82%,transparent)]"
+      className="scroll-quiet -mx-1 flex snap-x gap-1 overflow-x-auto px-1 pb-px pt-1 [scrollbar-width:none] max-md:pr-10 max-md:[mask-image:linear-gradient(to_right,#000_80%,transparent)]"
       data-testid="level-tabs"
     >
       {LEVEL_TABS.map((tab) => {
@@ -72,14 +72,16 @@ export function LevelTabs({
             tabIndex={tab.id === focusable ? 0 : -1}
             onClick={() => onChange(tab.levels)}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium outline-none transition-[background-color,color] duration-200",
+              "relative inline-flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium outline-none transition-[background-color,color] duration-200",
+              // 44 px touch target on phones without growing the visual pill.
+              "before:absolute before:inset-x-0 before:-bottom-1.5 before:-top-1.5 before:content-['']",
               "focus-visible:ring-2 focus-visible:ring-brand",
               isActive ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {tab.label}
             {n !== null && (
-              <span className={cn("font-mono text-[11px] tabular", isActive ? "text-background/70" : "text-subtle-foreground")}>{formatCount(n)}</span>
+              <NumberTicker value={n} className={cn("font-mono text-[11px]", isActive ? "text-background/70" : "text-subtle-foreground")} />
             )}
           </button>
         );

@@ -174,6 +174,16 @@ export function formatLocations(locations: string[], isRemote: boolean): string 
   return clean.length > 1 ? `${first} +${clean.length - 1}` : first;
 }
 
+/**
+ * Long location lists on a single line: ["Bengaluru", "Pune", "Delhi"] → "Bengaluru, Pune +1 more".
+ * The full list belongs in a `title` tooltip or the facts grid.
+ */
+export function summarizeLocations(locations: string[], max = 2): string {
+  const clean = locations.map((l) => l.trim()).filter(Boolean);
+  if (clean.length <= max) return clean.join(", ");
+  return `${clean.slice(0, max).join(", ")} +${clean.length - max} more`;
+}
+
 /** [2026] → "2026 batch" · [2025, 2026] → "2025, 2026 batch" · [2024…2027] → "2024–2027 batch" · [] → "". */
 export function formatBatches(batches: number[]): string {
   const years = [...new Set(batches.filter((b) => Number.isFinite(b)).map((b) => Math.trunc(b)))].sort((a, b) => a - b);

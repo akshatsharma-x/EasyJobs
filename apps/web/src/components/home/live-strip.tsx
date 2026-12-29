@@ -11,31 +11,43 @@ import { whenIdle } from "@/lib/idle";
 
 type LiveStats = Pick<StatsResponse, "totalOpen" | "newLastHour" | "newLast24h" | "lastUpdatedAt">;
 
+/**
+ * Hero live stats. The counters count up once on first paint and then tick on every SSE `stats` update
+ * (NumberTicker reserves its final width in `ch`, so the numbers never shift the row). The subscription starts
+ * when the page is idle so it never competes with hydration.
+ */
 export function LiveStrip({ initial }: { initial: LiveStats }): React.JSX.Element {
   const [stats, setStats] = useState<LiveStats>(initial);
   const now = useNow();
-  // Subscribe once the page is idle: the server-rendered numbers and the next ticker update are the same either way.
   useEffect(() => whenIdle(() => api.subscribe({}, (e) => e.type === "stats" && setStats(e.stats))), []);
   const updated = stats.lastUpdatedAt ? formatRelativeTime(stats.lastUpdatedAt, now) : null;
   return (
-    <p
-      className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-border bg-background/70 px-3.5 py-1.5 text-[13px] text-muted-foreground backdrop-blur"
+    <div
+      className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card/80 px-4 py-2.5 text-[13px] text-muted-foreground shadow-sm backdrop-blur sm:gap-x-6 sm:px-5"
       data-testid="live-strip"
     >
-      <LiveDot />
-      <span>
-        <NumberTicker value={stats.totalOpen} className="font-mono font-medium text-foreground" /> open roles
+      <span className="inline-flex items-center gap-2">
+        <LiveDot />
+        <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-live-foreground">Live</span>
       </span>
-      <span aria-hidden="true" className="text-border-strong">·</span>
-      <span>
-        <NumberTicker value={stats.newLast24h} className="font-mono font-medium text-foreground" /> new today
+      <span aria-hidden="true" className="h-3.5 w-px bg-border" />
+      <span className="inline-flex items-baseline gap-1.5">
+        <NumberTicker value={stats.totalOpen} countOnMount className="font-mono text-[15px] font-semibold leading-none text-foreground" />
+        <span>open roles</span>
+      </span>
+      <span aria-hidden="true" className="hidden h-3.5 w-px bg-border sm:block" />
+      <span className="inline-flex items-baseline gap-1.5">
+        <NumberTicker value={stats.newLast24h} countOnMount className="font-mono text-[15px] font-semibold leading-none text-foreground" />
+        <span>new today</span>
       </span>
       {updated && (
-        <span className="hidden items-center gap-2.5 sm:inline-flex">
-          <span aria-hidden="true" className="text-border-strong">·</span>
-          <span suppressHydrationWarning>updated {updated}</span>
-        </span>
+        <>
+          <span aria-hidden="true" className="hidden h-3.5 w-px bg-border lg:block" />
+          <span className="hidden lg:inline" suppressHydrationWarning>
+            updated {updated}
+          </span>
+        </>
       )}
-    </p>
+    </div>
   );
 }

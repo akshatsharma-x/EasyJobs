@@ -31,12 +31,16 @@ export function PostedAt({ iso }: { iso: string }): React.JSX.Element {
   const now = useNow();
   const fresh = isNewJob(iso, now);
   return (
-    <span className="flex shrink-0 items-center gap-2 pt-0.5 text-xs">
+    <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-xs sm:gap-2">
       {fresh && (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-1.5 py-0.5 text-[11px] font-medium text-live-foreground">
-          <LiveDot className="size-1.5" />
-          New
-        </span>
+        <>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-1.5 py-0.5 text-[11px] font-medium text-live-foreground max-sm:hidden">
+            <LiveDot className="size-1.5" />
+            New
+          </span>
+          {/* Phones get the pulsing dot only, so a long title keeps room for two lines. */}
+          <LiveDot className="size-1.5 sm:hidden" />
+        </>
       )}
       <TimeAgo iso={iso} className="font-mono text-subtle-foreground tabular" />
     </span>
@@ -82,7 +86,7 @@ function JobCardImpl({ job, selected = false, implicitSelection = false, onSelec
                   e.preventDefault();
                   onSelect(job);
                 }}
-                className="line-clamp-2 rounded-sm outline-none after:absolute after:inset-0 after:rounded-[14px] focus-visible:after:ring-2 focus-visible:after:ring-brand"
+                className="line-clamp-2 rounded-sm outline-none transition-colors duration-150 group-hover:text-brand-text after:absolute after:inset-0 after:rounded-[14px] focus-visible:after:ring-2 focus-visible:after:ring-brand"
               >
                 {job.title}
               </Link>

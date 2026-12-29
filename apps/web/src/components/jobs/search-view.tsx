@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,13 +17,14 @@ import {
   useSelectedJob,
   type QueryPatch,
 } from "@/lib/search-state";
-import { useHotkeys } from "@/lib/hooks/use-hotkeys";
+import { isTypingTarget, useHotkeys } from "@/lib/hooks/use-hotkeys";
 import { SPLIT_VIEW_QUERY, useMediaQuery } from "@/lib/hooks/use-media-query";
 import { useSavedStore } from "@/lib/saved-store";
 import { formatCount, formatTookMs } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { JobCard, JobCardSkeleton } from "./job-card";
 import { JobPreview } from "./job-preview";
 import { FilterPanel, type CompanyInfo } from "./filters";
@@ -46,6 +47,53 @@ export interface SearchViewProps {
 
 const AUTO_PAGES = 3;
 const RESULTS_ID = "search-results";
+
+/** Layout effect on the client, effect on the server (no SSR warning). */
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/**
+ * FLIP for the result cards (Web Animations API, no animation library). Cards that survive a filter change glide
+ * from their previous y to the new one; cards that appear for the first time play the `card-in` CSS keyframe.
+ * The first commit only records positions, so the server-rendered list (LCP) never animates.
+ */
+function useResultFlip(ids: string[]): { register: (id: string) => (el: HTMLElement | null) => void; isNew: (id: string) => boolean } {
+  const nodes = useRef(new Map<string, HTMLElement>());
+  const previous = useRef(new Map<string, number>());
+  const known = useRef<Set<string> | null>(null);
+  const signature = ids.join("|");
+  const register = useCallback(
+    (id: string) =>
+      (el: HTMLElement | null): void => {
+        if (el) nodes.current.set(id, el);
+        else nodes.current.delete(id);
+      },
+    [],
+  );
+  useIsoLayoutEffect(() => {
+    const next = new Map<string, number>();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const snapshot = known.current;
+    for (const id of ids) {
+      const el = nodes.current.get(id);
+      if (!el) continue;
+      const top = el.getBoundingClientRect().top;
+      next.set(id, top);
+      const before = previous.current.get(id);
+      if (snapshot !== null && before !== undefined && !reduce && Math.abs(before - top) > 2) {
+        el.animate([{ transform: `translateY(${before - top}px)` }, { transform: "translateY(0)" }], {
+          duration: 240,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        });
+      }
+    }
+    previous.current = next;
+    known.current = new Set(ids);
+    // `ids` is represented by `signature`; register is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature, register]);
+  const isNew = (id: string): boolean => known.current !== null && !known.current.has(id);
+  return { register, isNew };
+}
 
 function useCompanyIndex(): Map<string, CompanyInfo> {
   const { data } = useQuery({
@@ -116,6 +164,7 @@ export function SearchView({
   }, [liveNow.shown, fetched]);
   const freshIds = useMemo(() => new Set(liveNow.shown.map((j) => j.id)), [liveNow.shown]);
   const total = (first?.total ?? 0) + liveNow.shown.filter((j) => !fetched.some((f) => f.id === j.id)).length;
+  const flip = useResultFlip(useMemo(() => jobs.map((j) => j.id), [jobs]));
 
   const resultsTop = useRef<HTMLDivElement>(null);
   const showLive = useCallback(() => {
@@ -341,13 +390,13 @@ export function SearchView({
           <div ref={resultsTop} className="scroll-mt-40" />
           {/* Toolbar spans list + preview */}
           <LevelTabs levels={query.level} facets={facets} onChange={(levels) => setQuery({ level: levels })} controls={RESULTS_ID} />
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <p className="flex h-7 items-center text-[13px] text-muted-foreground" aria-live="polite" data-testid="result-count">
               {first ? (
                 <>
                   <span className="font-semibold text-foreground tabular" data-testid="result-total">{formatCount(total)}</span>&nbsp;{total === 1 ? "job" : "jobs"}
-                  <span className="mx-1.5 text-border-strong">·</span>
-                  <span className="font-mono text-xs tabular">{formatTookMs(first.tookMs)}</span>
+                  <span className="mx-1.5 hidden text-border-strong sm:inline">·</span>
+                  <span className="hidden font-mono text-xs tabular sm:inline">{formatTookMs(first.tookMs)}</span>
                   {first.corrections && Object.keys(first.corrections).length > 0 && (
                     <span className="ml-2 text-muted-foreground" data-testid="search-corrected">
                       · Showing results for{" "}
@@ -363,17 +412,18 @@ export function SearchView({
               )}
             </p>
             {!showSearchBar && <MobileFilters count={filterCount} total={first?.total} panelProps={panelProps} className="h-8 rounded-lg lg:hidden" />}
-            <div className="order-2 ml-auto sm:order-3">
+            <div className="order-2 ml-auto flex items-center gap-1.5 sm:order-3">
               <SortMenu sort={query.sort} onChange={(sort) => setQuery({ sort })} />
+              <ShortcutsHelp />
             </div>
             {chips.length > 0 && (
-              <div className="order-3 w-full sm:order-2 sm:w-auto sm:flex-1">
+              <div className="order-3 w-full">
                 <ActiveFilters chips={chips} onRemove={(c) => setQuery(c.patch)} onClear={clearAll} />
               </div>
             )}
           </div>
 
-          <div className="mt-4 grid gap-6 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
+          <div className="mt-3 grid gap-6 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
             <div className="min-w-0">
               <LivePill count={pendingCount} onClick={showLive} />
               <div
@@ -398,7 +448,12 @@ export function SearchView({
                   </div>
                 )}
                 {jobs.map((job, i) => (
-                  <div role="listitem" key={job.id} className="min-w-0">
+                  <div
+                    role="listitem"
+                    key={job.id}
+                    ref={flip.register(job.id)}
+                    className={cn("min-w-0", flip.isNew(job.id) && !freshIds.has(job.id) && "card-in")}
+                  >
                     <JobCard
                       job={job}
                       selected={job.id === previewJob?.id}
@@ -443,34 +498,82 @@ export function SearchView({
   );
 }
 
+const SHORTCUT_ROWS: [string, string][] = [
+  ["j / k", "Next / previous job"],
+  ["Enter", "Open the full page"],
+  ["s", "Save or unsave"],
+  ["o", "Open the apply link"],
+  ["/", "Focus search"],
+  ["⌘ K", "Command palette"],
+  ["?", "Show this list"],
+  ["Esc", "Close preview"],
+];
+
+function ShortcutList(): React.JSX.Element {
+  return (
+    <dl className="grid gap-2.5 text-[13px]">
+      {SHORTCUT_ROWS.map(([k, label]) => (
+        <div key={k} className="flex items-center justify-between gap-4">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="flex gap-1">
+            {k.split(" / ").map((part) => (
+              <Kbd key={part}>{part}</Kbd>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Visible `?` button in the /jobs toolbar + the `?` hotkey. */
+function ShortcutsHelp(): React.JSX.Element {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== "?" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      if (document.querySelector("[role='dialog'][data-state='open']")) return;
+      event.preventDefault();
+      setOpen((o) => !o);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 gap-1.5 rounded-lg px-2.5 text-[13px] text-muted-foreground hover:text-foreground"
+          aria-label="Keyboard shortcuts"
+          data-testid="shortcuts-help"
+        >
+          <Keyboard className="size-3.5" />
+          <span className="hidden md:inline">Shortcuts</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 p-4">
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+          <Keyboard className="size-4 text-muted-foreground" /> Keyboard shortcuts
+        </div>
+        <ShortcutList />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function KeyboardHints(): React.JSX.Element {
-  const rows: [string, string][] = [
-    ["j / k", "Next / previous job"],
-    ["Enter", "Open the full page"],
-    ["s", "Save or unsave"],
-    ["o", "Open the apply link"],
-    ["/", "Focus search"],
-    ["⌘ K", "Command palette"],
-    ["Esc", "Close preview"],
-  ];
   return (
     <div className="grid h-full place-items-center rounded-2xl border border-dashed border-border p-8">
       <div className="w-full max-w-xs">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Keyboard className="size-4 text-muted-foreground" /> Keyboard shortcuts
         </div>
-        <dl className="mt-4 grid gap-2.5 text-[13px]">
-          {rows.map(([k, label]) => (
-            <div key={k} className="flex items-center justify-between gap-4">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="flex gap-1">
-                {k.split(" / ").map((part) => (
-                  <Kbd key={part}>{part}</Kbd>
-                ))}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mt-4">
+          <ShortcutList />
+        </div>
       </div>
     </div>
   );

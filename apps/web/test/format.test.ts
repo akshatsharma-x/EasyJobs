@@ -12,6 +12,7 @@ import {
   formatSalary,
   formatTookMs,
   isNewJob,
+  summarizeLocations,
 } from "@/lib/format";
 
 const NOW = Date.parse("2026-11-26T06:30:00.000Z");
@@ -161,6 +162,14 @@ describe("formatLocations / formatBatches", () => {
     expect(formatLocations(["Remote (India)"], true)).toBe("Remote (India)");
     expect(formatLocations([], true)).toBe("Remote");
     expect(formatLocations([], false)).toBe("Location not specified");
+  });
+
+  it("summarises long location lists for the job header and facts", () => {
+    expect(summarizeLocations([])).toBe("");
+    expect(summarizeLocations([" Bengaluru ", ""])).toBe("Bengaluru");
+    expect(summarizeLocations(["Bengaluru", "Pune"])).toBe("Bengaluru, Pune");
+    expect(summarizeLocations(["Bengaluru", "Pune", "Chennai"])).toBe("Bengaluru, Pune +1 more");
+    expect(summarizeLocations(["A", "B", "C", "D", "E"], 3)).toBe("A, B, C +2 more");
   });
 
   it("summarises batches", () => {

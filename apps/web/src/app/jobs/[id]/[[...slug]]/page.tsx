@@ -13,7 +13,7 @@ import { companyTagLabel } from "@/lib/labels";
 import { CompanyLogo } from "@/components/company/company-logo";
 import { JobCard } from "@/components/jobs/job-card";
 import { ApplyLink, ReportButton, SaveButton, ShareButton } from "@/components/jobs/job-actions";
-import { ClosedBanner, JobDescription, JobFacts, JobSkills, JobSources, JobTitleBlock } from "@/components/jobs/job-detail";
+import { ClosedBanner, JobDescription, JobFacts, JobSkills, JobSources, JobTitleBlock, SuspiciousBanner } from "@/components/jobs/job-detail";
 import { Badge } from "@/components/ui/badge";
 
 type Props = { params: Promise<{ id: string; slug?: string[] }> };
@@ -57,7 +57,7 @@ export default async function JobPage({ params }: Props): Promise<React.JSX.Elem
       {allowsJobPostingSchema(job) && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jobPostingJsonLd({ ...job, descriptionHtml: html || null }, url)) }} />
       )}
-      <div className="container-page pb-28 pt-6 lg:pb-16">
+      <div className={job.status === "closed" ? "container-page pb-12 pt-6 lg:pb-16" : "container-page pb-28 pt-6 lg:pb-16"}>
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] text-muted-foreground">
           <Link href="/jobs" prefetch={false} className="hover:text-foreground">
             Jobs
@@ -74,10 +74,13 @@ export default async function JobPage({ params }: Props): Promise<React.JSX.Elem
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
           <article className="min-w-0" data-testid="job-page">
-            <ClosedBanner job={job} />
-            <div className={job.status === "closed" ? "mt-5" : undefined}>
-              <JobTitleBlock job={job} />
-            </div>
+            {(job.status === "closed" || job.tags.includes("suspicious")) && (
+              <div className="mb-5 grid gap-3">
+                <SuspiciousBanner job={job} />
+                <ClosedBanner job={job} />
+              </div>
+            )}
+            <JobTitleBlock job={job} />
             <div className="mt-8">
               <JobFacts job={job} />
             </div>
@@ -98,11 +101,22 @@ export default async function JobPage({ params }: Props): Promise<React.JSX.Elem
 
           <aside className="grid content-start gap-6 lg:sticky lg:top-20 lg:self-start">
             <div className="rounded-2xl border border-border bg-card p-5">
-              <ApplyLink job={job} size="lg" label={applyLabel(job)} className="w-full" />
+              <ApplyLink
+                job={job}
+                size="lg"
+                label={job.status === "closed" ? "View original posting" : applyLabel(job)}
+                variant={job.status === "closed" ? "outline" : "primary"}
+                className="w-full"
+              />
               <SaveButton job={job} variant="full" className="mt-2 w-full" />
-              <div className="mt-3 flex items-center justify-between">
-                <ShareButton job={job} />
-                <ReportButton job={job} />
+              {job.status === "closed" && (
+                <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
+                  Applications for this role are closed. The link still opens the original posting for reference.
+                </p>
+              )}
+              <div className="mt-3 flex items-center gap-2">
+                <ShareButton job={job} variant="outline" className="flex-1" />
+                <ReportButton job={job} variant="outline" className="flex-1" />
               </div>
               <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-subtle-foreground">
                 We always link to the original posting. EasyJobs never charges candidates.
@@ -165,13 +179,15 @@ export default async function JobPage({ params }: Props): Promise<React.JSX.Elem
         )}
       </div>
 
-      {/* Mobile sticky CTA */}
-      <div className="glass fixed inset-x-0 bottom-0 z-30 border-t border-border p-3 lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-2">
-          <ApplyLink job={job} size="lg" label={applyHost ? `Apply on ${applyHost}` : "Apply"} className="flex-1 truncate" />
-          <SaveButton job={job} variant="full" className="w-auto px-4" />
+      {/* Mobile sticky CTA — closed jobs keep the page calm; the aside button still links to the posting. */}
+      {job.status !== "closed" && (
+        <div className="glass fixed inset-x-0 bottom-0 z-30 border-t border-border p-3 lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center gap-2">
+            <ApplyLink job={job} size="lg" label={applyHost ? `Apply on ${applyHost}` : "Apply"} className="flex-1 truncate" />
+            <SaveButton job={job} variant="full" className="w-auto px-4" />
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

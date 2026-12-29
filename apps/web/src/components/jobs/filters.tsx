@@ -16,7 +16,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { CompanyLogo } from "@/components/company/company-logo";
-import { formatCount, formatInrYearly } from "@/lib/format";
+import { NumberTicker } from "@/components/number-ticker";
+import { formatInrYearly } from "@/lib/format";
 import { FILTER_TAGS, companyTagLabel, tagLabel } from "@/lib/labels";
 import type { QueryPatch } from "@/lib/search-state";
 import { cn } from "@/lib/cn";
@@ -96,13 +97,13 @@ function CheckRow({
 }): React.JSX.Element {
   const disabled = count === 0 && !checked;
   return (
-    <div className={cn("flex items-center gap-2.5 rounded-lg px-1 py-[5px] transition-colors hover:bg-muted/70", disabled && "opacity-45")}>
+    <div className={cn("flex items-center gap-2.5 rounded-lg px-1 py-1.5 transition-colors hover:bg-muted/70", disabled && "opacity-45")}>
       <Checkbox id={id} checked={checked} onChange={onChange} disabled={disabled} />
       <label htmlFor={id} className={cn("flex min-w-0 flex-1 items-center gap-2 text-[13px]", disabled && "cursor-default")}>
         {icon}
         <span className="truncate">{label}</span>
       </label>
-      <span className="font-mono text-[11.5px] text-subtle-foreground tabular">{formatCount(count)}</span>
+      <NumberTicker value={count} className="font-mono text-[11.5px] text-subtle-foreground" />
     </div>
   );
 }
@@ -132,9 +133,7 @@ function Chip({
     >
       {label}
       {count !== undefined && (
-        <span className={cn("font-mono text-[10.5px] tabular", active ? "text-brand-foreground/80" : "text-subtle-foreground")}>
-          {formatCount(count)}
-        </span>
+        <NumberTicker value={count} className={cn("font-mono text-[10.5px]", active ? "text-brand-foreground/80" : "text-subtle-foreground")} />
       )}
     </button>
   );
@@ -332,13 +331,13 @@ function SalarySlider({ props }: { props: FilterPanelProps }): React.JSX.Element
 export function OfficialToggle({ props }: { props: FilterPanelProps }): React.JSX.Element {
   const id = `${props.idPrefix ?? "f"}-official`;
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
+    <div className="rounded-xl border border-border bg-surface p-2.5">
       <label htmlFor={id} className="flex items-center gap-2 text-[13px] font-semibold">
         <ShieldCheck className="size-4 shrink-0 text-brand-text" />
         Official career sites only
       </label>
-      <div className="mt-1.5 flex items-center gap-3 pl-6">
-        <p className="min-w-0 flex-1 text-xs leading-snug text-muted-foreground">Hide job-board listings</p>
+      <div className="mt-1 flex items-center gap-3 pl-6">
+        <p className="min-w-0 flex-1 text-[11.5px] leading-snug text-muted-foreground">Hide job-board listings</p>
         <Switch
           id={id}
           checked={Boolean(props.query.official)}

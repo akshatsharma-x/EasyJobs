@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SITE_URL } from "@/lib/env";
 import { MotionProvider } from "@/components/motion-provider";
-import { formatLocations, formatSalary } from "@/lib/format";
+import { formatDate, formatLocations, formatSalary } from "@/lib/format";
 import { useSavedHydrated } from "@/lib/hooks/use-hydrated";
 import { STATUS_LABELS, TRACKER_STATUSES, trackerToCsv, useSavedStore, type SavedEntry, type TrackerStatus } from "@/lib/saved-store";
 import { cn } from "@/lib/cn";
@@ -37,7 +37,13 @@ function StatusMenu({ entry }: { entry: SavedEntry }): React.JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="w-[136px] justify-between" aria-label={`Status: ${STATUS_LABELS[entry.status]}`} data-testid="status-menu">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 w-[136px] justify-between rounded-full border-border bg-surface px-3 hover:border-border-strong"
+          aria-label={`Status: ${STATUS_LABELS[entry.status]}`}
+          data-testid="status-menu"
+        >
           <span className="flex items-center gap-2">
             <span className={cn("size-2 rounded-full", STATUS_DOT[entry.status])} />
             {STATUS_LABELS[entry.status]}
@@ -67,8 +73,14 @@ function SavedRow({ entry }: { entry: SavedEntry }): React.JSX.Element {
   const remove = useSavedStore((s) => s.remove);
   const { job } = entry;
   const salary = formatSalary(job.salary);
+  // Rows only render after the local store rehydrates, so reading the clock here cannot cause a hydration mismatch.
+  const now = Date.now();
+  const savedMs = Date.parse(entry.savedAt);
+  const savedLabel = now - savedMs > 86_400_000 ? formatDate(entry.savedAt) : null;
+  const updatedMs = Date.parse(entry.updatedAt);
+  const updatedLabel = now - updatedMs > 86_400_000 ? formatDate(entry.updatedAt) : null;
   return (
-    <div className="rounded-2xl border border-border bg-card p-4" data-testid="saved-row">
+    <div className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-border-strong" data-testid="saved-row">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <CompanyLogo company={job.company} size={40} />
@@ -81,14 +93,25 @@ function SavedRow({ entry }: { entry: SavedEntry }): React.JSX.Element {
               {salary && <span className="font-mono text-[12px] text-foreground/75 tabular"> · {salary}</span>}
             </p>
             <p className="mt-0.5 text-xs text-subtle-foreground">
-              Saved <TimeAgo iso={entry.savedAt} /> {entry.updatedAt !== entry.savedAt && <>· updated <TimeAgo iso={entry.updatedAt} /></>}
+              {savedLabel ? <>Saved {savedLabel}</> : <>Saved <TimeAgo iso={entry.savedAt} /></>}
+              {entry.updatedAt !== entry.savedAt && (
+                <> · {updatedLabel ? <>updated {updatedLabel}</> : <>updated <TimeAgo iso={entry.updatedAt} /></>}</>
+              )}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
           <StatusMenu entry={entry} />
-          <Button variant="ghost" size="icon-sm" aria-label="Notes" aria-expanded={notesOpen} onClick={() => setNotesOpen((o) => !o)} className={cn(entry.notes && "text-brand-text")}>
-            <NotebookPen className="size-4" />
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={entry.notes ? "Edit note" : "Add note"}
+            aria-expanded={notesOpen}
+            onClick={() => setNotesOpen((o) => !o)}
+            className={cn("h-8 gap-1.5 px-2 text-[13px]", entry.notes && "text-brand-text")}
+          >
+            <NotebookPen className="size-3.5" />
+            <span className="max-sm:hidden">{entry.notes ? "Edit note" : "Add note"}</span>
           </Button>
           <Button asChild variant="ghost" size="icon-sm" aria-label={`Apply — ${job.title} (opens in a new tab)`}>
             <a href={job.applyUrl} target="_blank" rel="noopener noreferrer nofollow">
@@ -108,6 +131,15 @@ function SavedRow({ entry }: { entry: SavedEntry }): React.JSX.Element {
           </Button>
         </div>
       </div>
+      {!notesOpen && entry.notes && (
+        <button
+          type="button"
+          onClick={() => setNotesOpen(true)}
+          className="mt-3 block w-full truncate rounded-lg bg-surface px-3 py-2 text-left text-[12.5px] text-muted-foreground transition-colors hover:text-foreground sm:ml-[54px] sm:w-[calc(100%_-_54px)]"
+        >
+          {entry.notes}
+        </button>
+      )}
       {notesOpen && (
         <div className="mt-3 sm:pl-[54px]">
           <label htmlFor={`notes-${job.id}`} className="sr-only">
@@ -153,12 +185,23 @@ export function SavedBoard(): React.JSX.Element {
   };
 
   if (!ready) {
+    // Mirrors the stat row + toolbar + four rows (same heights and radii) so rehydration does not shift the layout.
     return (
-      <div className="grid gap-3" aria-busy="true">
-        <div className="skeleton h-[76px] rounded-2xl" />
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="skeleton h-[74px] rounded-2xl" />
-        ))}
+      <div aria-busy="true" data-testid="saved-skeleton">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className={cn("skeleton h-[68px] rounded-xl", i === 0 && "col-span-2 sm:col-span-1")} />
+          ))}
+        </div>
+        <div className="mt-6 flex items-center justify-between">
+          <div className="skeleton h-4 w-16" />
+          <div className="skeleton h-8 w-28 rounded-lg" />
+        </div>
+        <div className="mt-3 grid gap-2.5">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="skeleton h-[76px] rounded-2xl" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -197,7 +240,7 @@ export function SavedBoard(): React.JSX.Element {
               onClick={() => setFilter(s)}
               className={cn(
                 "relative flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-[border-color,background-color] duration-150",
-                active ? "border-foreground/70 bg-card" : "border-border hover:border-border-strong",
+                active ? "border-brand/45 bg-brand-soft" : "border-border hover:border-border-strong",
                 i === 0 && "col-span-2 sm:col-span-1",
               )}
             >

@@ -32,9 +32,19 @@ export function JobBadges({ job, className }: { job: JobListItem; className?: st
         {salary}
       </Badge>,
     );
-  if (job.batches.length > 0) items.push(<Badge key="batch" variant="outline">{formatBatches(job.batches)}</Badge>);
-  else if (job.tags.includes("off-campus")) items.push(<Badge key="tag" variant="outline">Off-campus</Badge>);
-  return <div className={cn("flex flex-wrap items-center gap-1.5", className)}>{items.slice(0, 3)}</div>;
+  if (job.batches.length > 0)
+    items.push(
+      <Badge key="batch" variant="outline" className="shrink-0 font-normal text-muted-foreground">
+        {formatBatches(job.batches)}
+      </Badge>,
+    );
+  else if (job.tags.includes("off-campus"))
+    items.push(
+      <Badge key="tag" variant="outline" className="shrink-0 font-normal text-muted-foreground">
+        Off-campus
+      </Badge>,
+    );
+  return <div className={cn("flex items-center gap-1.5 overflow-hidden", className)}>{items.slice(0, 3)}</div>;
 }
 
 export function SourceMark({ job, className }: { job: Pick<JobListItem, "isOfficial" | "sources">; className?: string }): React.JSX.Element {

@@ -56,11 +56,15 @@ export function ActiveFilters({
 }): React.JSX.Element | null {
   if (chips.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-1.5" aria-label="Active filters" data-testid="active-filters">
+    <div
+      className="scroll-quiet -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:flex-wrap sm:overflow-visible sm:pb-0 sm:[mask-image:none]"
+      aria-label="Active filters"
+      data-testid="active-filters"
+    >
       {chips.map((chip) => (
           <span
             key={chip.key}
-            className="inline-flex h-7 items-center gap-1 rounded-full border border-brand/25 bg-brand-soft pl-2.5 pr-1 text-[12.5px] font-medium text-brand-text animate-in fade-in-0 zoom-in-90 duration-200 ease-[var(--ease-spring)]"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-brand/25 bg-brand-soft pl-2.5 pr-1 text-[12.5px] font-medium text-brand-text animate-in fade-in-0 zoom-in-90 duration-200 ease-[var(--ease-spring)]"
           >
             {chip.label}
             <button
@@ -76,7 +80,7 @@ export function ActiveFilters({
       <button
         type="button"
         onClick={onClear}
-        className="ml-1 h-7 rounded-full px-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="ml-1 h-7 shrink-0 rounded-full px-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         Clear all
       </button>
