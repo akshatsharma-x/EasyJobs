@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { api } from "@/lib/api";
+import { BRAND_MARK_DATA_URI } from "@/lib/brand-mark";
 import { formatExperience, formatLocations, formatSalary } from "@/lib/format";
 
 export const revalidate = 3600;
@@ -48,10 +49,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 68 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: 46, height: 46, borderRadius: 13, background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "center", gap: 4, paddingLeft: 12 }}>
-                <div style={{ height: 5, width: 23, borderRadius: 3, background: "#2b5cff" }} />
-                <div style={{ height: 5, width: 16, borderRadius: 3, background: "rgba(43,92,255,.72)" }} />
-                <div style={{ height: 5, width: 10, borderRadius: 3, background: "rgba(43,92,255,.5)" }} />
+              <div style={{ width: 56, height: 56, borderRadius: 15, background: "#fff7e3", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <img src={BRAND_MARK_DATA_URI} width={46} height={46} alt="" />
               </div>
               <div style={{ fontSize: 31, fontWeight: 700, letterSpacing: -1 }}>EasyJobs</div>
             </div>

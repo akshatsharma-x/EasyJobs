@@ -18,6 +18,8 @@ import { CategoryBento } from "@/components/home/category-bento";
 import { TopCompanies } from "@/components/home/top-companies";
 import { BatchBand } from "@/components/home/batch-band";
 import { CtaBand } from "@/components/home/cta-band";
+import { MascotGreeting } from "@/components/home/mascot-greeting";
+import { MascotJourney } from "@/components/home/mascot-journey";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +92,9 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         <div className="container-page relative pb-14 pt-14 sm:pb-20 sm:pt-24">
           <HeroFloatingJobs jobs={latest.data} />
           <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-1 flex justify-center xl:hidden">
+              <MascotGreeting idPrefix="hi-inline" className="w-[118px] sm:w-[138px]" />
+            </div>
             <div className="mb-6 flex animate-fade-up justify-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-card/70 px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80 shadow-xs backdrop-blur">
                 <LiveDot />
@@ -136,7 +141,15 @@ export default async function HomePage(): Promise<React.JSX.Element> {
               <LiveStrip initial={{ totalOpen: stats.totalOpen, newLastHour: stats.newLastHour, newLast24h: stats.newLast24h, lastUpdatedAt: stats.lastUpdatedAt }} />
             </div>
           </div>
+          <div
+            id="mascot-hero-anchor"
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[44px] right-3 hidden h-[212px] w-[222px] xl:block min-[1400px]:h-[236px] min-[1400px]:w-[248px]"
+          >
+            <MascotGreeting idPrefix="hi-static" className="hidden h-full w-full motion-reduce:block" />
+          </div>
         </div>
+        <MascotJourney />
         <div className="relative border-t border-border bg-background/60 py-5">
           <LogoMarquee companies={companies.data} />
         </div>

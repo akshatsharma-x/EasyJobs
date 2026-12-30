@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { BRAND_MARK_DATA_URI } from "@/lib/brand-mark";
 
 export const alt = "EasyJobs — Every internship and job. The minute it's posted.";
 export const size = { width: 1200, height: 630 };
@@ -28,12 +29,13 @@ export default function OpengraphImage(): ImageResponse {
         <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 76 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-              <div style={{ width: 64, height: 64, borderRadius: 18, background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, paddingLeft: 16 }}>
-                <div style={{ height: 7, width: 32, borderRadius: 4, background: "#2b5cff" }} />
-                <div style={{ height: 7, width: 23, borderRadius: 4, background: "rgba(43,92,255,.72)" }} />
-                <div style={{ height: 7, width: 14, borderRadius: 4, background: "rgba(43,92,255,.5)" }} />
+              <div style={{ width: 76, height: 76, borderRadius: 20, background: "#fff7e3", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <img src={BRAND_MARK_DATA_URI} width={64} height={64} alt="" />
               </div>
-              <div style={{ fontSize: 42, fontWeight: 700, letterSpacing: -1.5 }}>EasyJobs</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <div style={{ fontSize: 42, fontWeight: 700, letterSpacing: -1.5 }}>EasyJobs</div>
+                <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 4, color: "#ffd56b" }}>SINCE 2026</div>
+              </div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 20px", borderRadius: 999, background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.22)", fontSize: 24 }}>
               <div style={{ width: 12, height: 12, borderRadius: 6, background: "#4ade80" }} />

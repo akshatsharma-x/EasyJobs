@@ -579,6 +579,124 @@ details > summary::-webkit-details-marker {
 }
 .page-enter { animation: page-in 260ms var(--ease-out-soft) both; }
 
+/* ─────────────────────────── Brand mascot, logo & goodbye scene ─────────────────────────── */
+
+.mascot { overflow: visible; }
+.mascot-wing-left, .mascot-wing-right, .mascot-leg-back, .mascot-leg-front, .mascot-arm-back, .mascot-arm-front,
+.mascot-case, .mascot-tail, .mascot-head { transform-box: view-box; }
+.mascot-wing-left { transform-origin: 232px 196px; }
+.mascot-wing-right { transform-origin: 292px 196px; }
+.mascot-leg-back { transform-origin: 226px 286px; }
+.mascot-leg-front { transform-origin: 252px 288px; }
+.mascot-arm-back { transform-origin: 232px 212px; }
+.mascot-arm-front { transform-origin: 302px 212px; }
+.mascot-case { transform-origin: 168px 286px; }
+.mascot-tail { transform-origin: 244px 276px; }
+.mascot-head { transform-origin: 278px 196px; }
+.mascot-eye { transform-box: fill-box; transform-origin: center; animation: mascot-blink 5.4s ease-in-out infinite; }
+.mascot-eye + .mascot-eye { animation-delay: .04s; }
+
+@keyframes mascot-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94%, 96% { transform: scaleY(.08); }
+}
+@keyframes mascot-run-bob {
+  0%, 100% { transform: translateY(0) rotate(-.6deg); }
+  50% { transform: translateY(-6px) rotate(.6deg); }
+}
+@keyframes mascot-fly-bob {
+  0%, 100% { transform: translateY(3px) rotate(-1.5deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
+}
+@keyframes mascot-wing-gentle-l { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(8deg); } }
+@keyframes mascot-wing-gentle-r { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-8deg); } }
+@keyframes mascot-wing-flap-l { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(-20deg); } }
+@keyframes mascot-wing-flap-r { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(20deg); } }
+@keyframes mascot-stride-back { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(15deg); } }
+@keyframes mascot-stride-front { 0%, 100% { transform: rotate(15deg); } 50% { transform: rotate(-14deg); } }
+@keyframes mascot-arm-swing { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-7deg); } }
+@keyframes mascot-fist-pump { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(6deg); } }
+@keyframes mascot-case-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes mascot-tail-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes mascot-head-nod { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes mascot-tuck-back { 0%, 100% { transform: rotate(23deg); } 50% { transform: rotate(29deg); } }
+@keyframes mascot-tuck-front { 0%, 100% { transform: rotate(17deg); } 50% { transform: rotate(23deg); } }
+@keyframes mascot-fly-arm { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(3deg); } }
+
+.mascot[data-mode="running"] .mascot-body { animation: mascot-run-bob .56s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-wing-left { animation: mascot-wing-gentle-l 2.1s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-wing-right { animation: mascot-wing-gentle-r 2.1s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-leg-back { animation: mascot-stride-back .56s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-leg-front { animation: mascot-stride-front .56s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-arm-back { animation: mascot-arm-swing .56s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-arm-front { animation: mascot-fist-pump .56s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-case { animation: mascot-case-swing .56s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-tail { animation: mascot-tail-sway 1.12s ease-in-out infinite; }
+.mascot[data-mode="running"] .mascot-head { animation: mascot-head-nod 1.12s ease-in-out infinite; }
+
+.mascot[data-mode="flying"] .mascot-body { animation: mascot-fly-bob 1.15s ease-in-out infinite; }
+.mascot[data-mode="flying"] .mascot-wing-left { animation: mascot-wing-flap-l .44s ease-in-out infinite; }
+.mascot[data-mode="flying"] .mascot-wing-right { animation: mascot-wing-flap-r .44s ease-in-out infinite; }
+.mascot[data-mode="flying"] .mascot-leg-back { animation: mascot-tuck-back 1.15s ease-in-out infinite; }
+.mascot[data-mode="flying"] .mascot-leg-front { animation: mascot-tuck-front 1.15s ease-in-out infinite; }
+.mascot[data-mode="flying"] .mascot-arm-back { animation: mascot-fly-arm 1.15s ease-in-out infinite; }
+.mascot[data-mode="flying"] .mascot-arm-front { animation: mascot-fly-arm 1.15s ease-in-out infinite reverse; }
+.mascot[data-mode="flying"] .mascot-case { animation: mascot-case-swing 1.15s ease-in-out infinite; }
+.mascot[data-mode="flying"] .mascot-tail { animation: mascot-tail-sway .85s ease-in-out infinite; }
+
+.mascot-shadow {
+  position: absolute; left: 20%; right: 20%; bottom: 2%; height: 8%; border-radius: 999px; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(31, 42, 68, .28), transparent 70%);
+  filter: blur(4px);
+  animation: mascot-shadow-pulse 2.4s ease-in-out infinite;
+}
+@keyframes mascot-shadow-pulse { 0%, 100% { opacity: .85; transform: scaleX(1); } 50% { opacity: .45; transform: scaleX(.84); } }
+
+.mascot-bubble, .bye-bubble {
+  position: absolute; z-index: 2; display: inline-block; padding: .22em .62em .26em;
+  border: 2.5px solid #3b2412; border-radius: 999px 999px 999px 10px;
+  background: #fff7e3; color: #1f3a5f; font-weight: 800; line-height: 1; letter-spacing: -.02em;
+  box-shadow: 3px 5px 0 rgba(59, 36, 18, .18); transform-origin: 15% 100%;
+  animation: mascot-bubble-pop 700ms var(--ease-spring) both, mascot-bubble-wiggle 3.8s ease-in-out 900ms infinite;
+}
+.mascot-bubble::after, .bye-bubble::after {
+  content: ""; position: absolute; left: 15%; bottom: -8px; width: 13px; height: 13px;
+  background: #fff7e3; border-right: 2.5px solid #3b2412; border-bottom: 2.5px solid #3b2412;
+  border-bottom-right-radius: 4px; transform: rotate(45deg);
+}
+.mascot-bubble { left: 62%; top: -10%; font-size: clamp(1rem, 2.1vw, 1.45rem); }
+.mascot-journey .mascot-bubble { font-size: 1.6rem; }
+.mascot-journey[data-phase="dock"] .mascot-bubble-hi { opacity: 0; transform: translateY(-8px) scale(.85); animation: none; }
+@keyframes mascot-bubble-pop { 0% { opacity: 0; transform: scale(.3) rotate(-10deg); } 100% { opacity: 1; transform: scale(1) rotate(-3deg); } }
+@keyframes mascot-bubble-wiggle { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+
+/* Header mark hover flutter */
+.logo-wing-left, .logo-wing-right, .logo-eye { transform-box: fill-box; transform-origin: center; }
+.group:hover .logo-mark .logo-wing-left { animation: logo-wing-left .4s ease-in-out 2; }
+.group:hover .logo-mark .logo-wing-right { animation: logo-wing-right .4s ease-in-out 2; }
+.group:hover .logo-mark .logo-eye { animation: mascot-blink .45s ease-in-out 1; }
+@keyframes logo-wing-left { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+@keyframes logo-wing-right { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+
+/* CTA goodbye scene: the mascot flies into the office building when the scene enters view */
+.bye-mascot {
+  overflow: visible; transform-box: fill-box; transform-origin: center;
+  transform: translate(14px, 58px) scale(.98) rotate(-4deg);
+}
+.bye-scene[data-inview] .bye-mascot { animation: bye-fly 2.4s cubic-bezier(.35, 0, .2, 1) both; }
+.bye-bubble { left: 132px; top: 54px; font-size: 1.35rem; }
+.bye-scene[data-inview] .bye-bubble { animation: mascot-bubble-pop 600ms var(--ease-spring) 1.8s both, mascot-bubble-wiggle 3.4s ease-in-out 2.4s infinite; }
+@keyframes bye-fly {
+  0% { transform: translate(14px, 62px) scale(.98) rotate(-5deg); opacity: 0; }
+  10% { opacity: 1; }
+  38% { transform: translate(-11px, -38px) scale(.8) rotate(-6deg); opacity: 1; }
+  68% { transform: translate(14px, -39px) scale(.62) rotate(-2deg); opacity: 1; }
+  88% { transform: translate(26px, -34px) scale(.48) rotate(1deg); opacity: 1; }
+  100% { transform: translate(72px, 36px) scale(.42) rotate(0deg); opacity: 1; }
+}
+.office-window { animation: office-window-glow 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * 150ms); }
+@keyframes office-window-glow { 0%, 54%, 100% { fill: #2f5a8e; } 68%, 84% { fill: #ffd56b; } }
+
 /* ───────────────────────── Motion preferences ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -593,4 +711,9 @@ details > summary::-webkit-details-marker {
     animation: none !important;
     transform: none !important;
   }
+  .mascot, .mascot *, .logo-mark *, .office-window, .mascot-shadow { animation: none !important; }
+  .bye-scene .bye-mascot { animation: none !important; opacity: 1 !important; transform: translate(14px, 58px) scale(.98) rotate(-4deg) !important; }
+  .bye-scene .bye-bubble { animation: none !important; opacity: 1 !important; transform: rotate(-3deg) !important; }
+  .mascot-bubble { animation: none !important; opacity: 1 !important; transform: rotate(-3deg) !important; }
+  .mascot-journey { display: none !important; }
 }

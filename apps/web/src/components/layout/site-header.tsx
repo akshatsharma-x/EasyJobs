@@ -55,7 +55,7 @@ export function SiteHeader(): React.JSX.Element {
     >
       <HeaderContainer>
         <Link href="/" prefetch={false} aria-label="EasyJobs home" className="group rounded-lg">
-          <Wordmark className="[&>svg]:transition-[transform,filter] [&>svg]:duration-300 [&>svg]:ease-[var(--ease-spring)] group-hover:[&>svg]:-rotate-6 group-hover:[&>svg]:scale-110 group-hover:[&>svg]:drop-shadow-[0_4px_10px_rgba(43,92,255,0.45)]" />
+          <Wordmark className="[&>svg]:transition-[transform,filter] [&>svg]:duration-300 [&>svg]:ease-[var(--ease-spring)] group-hover:[&>svg]:rotate-3 group-hover:[&>svg]:scale-110 group-hover:[&>svg]:drop-shadow-[0_5px_12px_rgba(246,180,54,0.5)]" />
         </Link>
         <NavLinks />
         <div className="ml-auto">

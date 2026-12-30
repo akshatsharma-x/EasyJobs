@@ -22,6 +22,7 @@ export function SiteFooter(): React.JSX.Element {
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-xs">
           <Wordmark />
+          <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-subtle-foreground">Since 2026</p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Real-time internships and jobs for India. We scan official career sites and top job boards every few minutes and
             always link to the original posting.
