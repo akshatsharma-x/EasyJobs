@@ -30,7 +30,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ spe
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: cfg.radius === 0 ? "#122f4d" : "transparent",
+          background: cfg.radius === 0 ? "#fbf3e2" : "transparent",
           borderRadius: cfg.radius,
         }}
       >

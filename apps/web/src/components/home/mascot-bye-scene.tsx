@@ -84,11 +84,13 @@ export function MascotByeScene(): React.JSX.Element {
           <rect x="216" y="198" width="50" height="7" rx="3.5" fill="#f6b436" strokeWidth="2.5" />
         </g>
         {/* Drawn last so the mascot hovers in front of the doorway once it has flown in. */}
-        <svg className="bye-mascot" x="0" y="0" width="132" height="126" viewBox="0 0 440 420" overflow="visible">
-          <g className="mascot" data-mode="flying">
-            <EagleLionMascotArt idPrefix="bye" />
-          </g>
-        </svg>
+        <g className="bye-mascot">
+          <svg x="17" y="64" width="135.2" height="114.4" viewBox="0 0 520 440" overflow="visible">
+            <g className="mascot" data-mode="flying">
+              <EagleLionMascotArt idPrefix="bye" />
+            </g>
+          </svg>
+        </g>
         <g stroke="#3b2412" strokeWidth="3" strokeLinejoin="round">
           <path d="M 146 200 V 184" fill="none" />
           <circle cx="138" cy="182" r="13" fill="#7fc48a" />

@@ -91,10 +91,13 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         <HeroAmbient />
         <div className="container-page relative pb-14 pt-14 sm:pb-20 sm:pt-24">
           <HeroFloatingJobs jobs={latest.data} />
+          <div
+            id="mascot-hero-anchor"
+            className="relative z-10 mx-auto mb-2 w-[132px] sm:w-[152px] lg:w-[172px] xl:absolute xl:bottom-[34px] xl:right-3 xl:mb-0 xl:h-[200px] xl:w-[212px]"
+          >
+            <MascotGreeting idPrefix="hi-static" className="w-full" />
+          </div>
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-1 flex justify-center xl:hidden">
-              <MascotGreeting idPrefix="hi-inline" className="w-[118px] sm:w-[138px]" />
-            </div>
             <div className="mb-6 flex animate-fade-up justify-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-card/70 px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80 shadow-xs backdrop-blur">
                 <LiveDot />
@@ -140,13 +143,6 @@ export default async function HomePage(): Promise<React.JSX.Element> {
             <div className="mt-7 flex justify-center">
               <LiveStrip initial={{ totalOpen: stats.totalOpen, newLastHour: stats.newLastHour, newLast24h: stats.newLast24h, lastUpdatedAt: stats.lastUpdatedAt }} />
             </div>
-          </div>
-          <div
-            id="mascot-hero-anchor"
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-[44px] right-3 hidden h-[212px] w-[222px] xl:block min-[1400px]:h-[236px] min-[1400px]:w-[248px]"
-          >
-            <MascotGreeting idPrefix="hi-static" className="hidden h-full w-full motion-reduce:block" />
           </div>
         </div>
         <MascotJourney />

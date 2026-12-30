@@ -49,9 +49,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 68 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: 56, height: 56, borderRadius: 15, background: "#fff7e3", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <img src={BRAND_MARK_DATA_URI} width={46} height={46} alt="" />
-              </div>
+              <img src={BRAND_MARK_DATA_URI} width={58} height={58} alt="" />
               <div style={{ fontSize: 31, fontWeight: 700, letterSpacing: -1 }}>EasyJobs</div>
             </div>
             {job?.isOfficial && (
