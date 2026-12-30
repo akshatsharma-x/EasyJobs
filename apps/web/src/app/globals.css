@@ -260,6 +260,10 @@
   backdrop-filter: saturate(180%) blur(14px);
   -webkit-backdrop-filter: saturate(180%) blur(14px);
 }
+/* Once the page scrolls the header becomes a touch more opaque so content glides underneath it cleanly. */
+header[data-scrolled] {
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+}
 
 /* Native range slider */
 .range-input {
