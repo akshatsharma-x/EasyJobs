@@ -9,6 +9,7 @@ const RICH: SearchQuery = {
   category: ["software_engineering", "data_ai"],
   location: ["Bengaluru", "Remote"],
   country: ["IN"],
+  state: ["Karnataka"],
   company: ["razorpay", "google"],
   ctype: ["startup", "unicorn"],
   skills: ["React", "TypeScript"],

@@ -64,7 +64,7 @@ Helper scripts in `scripts/` (all optional):
   - Live job ids are self-describing (`lv-…`), so the server can render the page of a job the browser only saw on the stream.
 - **`index.ts`** picks the implementation from `NEXT_PUBLIC_USE_MOCKS` through a lazy `import()`. The same `api` object works in server and client components.
 
-**URL state (`src/lib/search-state.ts`).** All search state lives in the URL. Each key is parsed with `parseSearchQuery` and serialised with `toQueryString`. nuqs only provides shallow history updates (no server round trip) and keeps the components in sync. Back and forward work, and every search is shareable. `?job=<id>` holds the split-view selection and uses replace history.
+**URL state (`src/lib/search-state.ts`).** All search state lives in the URL. Each key is parsed with `parseSearchQuery` and serialised with `toQueryString`. nuqs only provides shallow history updates (no server round trip) and keeps the components in sync. Back and forward work, and every search is shareable. `?job=<id>` holds the split-view selection and uses replace history. Location filters cover city, country and state/province; country and state names such as `India` / `Karnataka` are canonicalised (`IN` / `Karnataka`) so shared URLs and API queries agree.
 
 **Rendering.** Pages are server components. `/` and `/jobs` render their first content on the server. The search page prefetches its first results page into TanStack Query on the server (`HydrationBoundary`); after that, refinements fetch on the client with `keepPreviousData`. Job pages are SSR with JSON-LD `JobPosting`, a canonical URL, an OG image (`/og/jobs/[id]` via `next/og`), 308 redirects to the canonical slug, and real 404s.
 

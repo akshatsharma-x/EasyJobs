@@ -102,6 +102,9 @@ export function deriveCities(locations: readonly JobLocation[]): string[] {
 export function deriveCountries(locations: readonly JobLocation[]): string[] {
   return [...new Set(locations.map((l) => l.country?.toUpperCase() ?? "").filter((c) => /^[A-Z]{2}$/.test(c)))];
 }
+export function deriveStates(locations: readonly JobLocation[]): string[] {
+  return unionStrings(locations.map((l) => l.state?.trim() ?? "").filter((s) => s.length > 0), []);
+}
 
 const TYPE_WORDS: Record<JobRecord["jobType"], string> = {
   internship: "internship intern",
@@ -140,11 +143,11 @@ export function buildSearchMeta(job: JobRecord): string {
   return [...words].join(" , ").slice(0, 2000);
 }
 
-/** "Bengaluru, IN" · raw when no city · + "Remote" when remote and not already said. */
+/** "Bengaluru, Karnataka, IN" · raw when no city · + "Remote" when remote and not already said. */
 export function displayLocations(locations: readonly JobLocation[], isRemote: boolean): string[] {
   const out: string[] = [];
   for (const l of locations) {
-    const s = l.city ? (l.country ? `${l.city}, ${l.country}` : l.city) : l.raw;
+    const s = l.city ? [l.city, l.state, l.country].filter(Boolean).join(", ") : l.raw;
     if (s && !out.includes(s)) out.push(s);
   }
   if (isRemote && !out.some((s) => /remote|anywhere|work from home|wfh/i.test(s))) out.push("Remote");
@@ -211,6 +214,7 @@ export function mergeJob(existing: JobRecord | null, input: JobInput, ctx: { id:
       locations: input.locations,
       cities: [],
       countries: [],
+      states: [],
       workMode: input.workMode,
       isRemote: input.isRemote,
       jobType: input.jobType,
@@ -288,6 +292,7 @@ function derive(job: JobRecord): JobRecord {
   job.slug = slugify(`${job.title} ${job.company}`) || job.id;
   job.cities = deriveCities(job.locations);
   job.countries = deriveCountries(job.locations);
+  job.states = deriveStates(job.locations);
   job.searchMeta = buildSearchMeta(job);
   return job;
 }

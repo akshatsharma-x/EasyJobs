@@ -181,6 +181,6 @@ describe("India-first relevance (W2)", () => {
     const remote = makeJob({ key: "rank-remote", ...base, locations: [{ raw: "Remote", city: null, state: null, country: null }], isRemote: true, workMode: "remote" });
     await repo.upsertJobs([abroad, remote, india], { now: NOW });
     const res = await repo.searchJobs({ ...DEFAULT_SEARCH_QUERY, company: ["rank-co"], pageSize: 10 }, { now: NOW });
-    expect(res.data.map((j) => j.locations[0])).toEqual(["Bengaluru, IN", "Remote", "Kyiv, UA"]);
+    expect(res.data.map((j) => j.locations[0])).toEqual(["Bengaluru, Karnataka, IN", "Remote", "Kyiv, UA"]);
   });
 });

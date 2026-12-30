@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { LABELS, type Facets, type SearchQuery } from "@easyjobs/contract";
+import { LABELS, countryLabel, type Facets, type SearchQuery } from "@easyjobs/contract";
 import { formatInrYearly } from "@/lib/format";
 import { companyTagLabel, tagLabel } from "@/lib/labels";
 import type { QueryPatch } from "@/lib/search-state";
@@ -19,7 +19,7 @@ const labelFrom = (facet: { value: string; label: string }[] | undefined, value:
 /** Every active filter as a removable chip (the free-text query lives in the search box). */
 export function activeChips(query: SearchQuery, facets: Facets | undefined, companies: Map<string, CompanyInfo>): ActiveChip[] {
   const chips: ActiveChip[] = [];
-  const list = <K extends "type" | "level" | "mode" | "category" | "location" | "country" | "company" | "ctype" | "skills" | "source" | "tag">(
+  const list = <K extends "type" | "level" | "mode" | "category" | "location" | "country" | "state" | "company" | "ctype" | "skills" | "source" | "tag">(
     key: K,
     label: (v: string) => string,
   ): void => {
@@ -30,7 +30,8 @@ export function activeChips(query: SearchQuery, facets: Facets | undefined, comp
   list("type", (v) => LABELS.jobType[v as keyof typeof LABELS.jobType] ?? v);
   list("mode", (v) => LABELS.workMode[v as keyof typeof LABELS.workMode] ?? v);
   list("location", (v) => v);
-  list("country", (v) => v);
+  list("country", (v) => countryLabel(v));
+  list("state", (v) => v);
   list("company", (v) => companies.get(v)?.name ?? labelFrom(facets?.company, v));
   list("ctype", (v) => companyTagLabel(v));
   list("category", (v) => LABELS.category[v as keyof typeof LABELS.category] ?? v);

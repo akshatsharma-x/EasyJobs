@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, SearchX } from "lucide-react";
-import { LABELS, type Facets, type SearchQuery } from "@easyjobs/contract";
+import { LABELS, countryLabel, type Facets, type SearchQuery } from "@easyjobs/contract";
 import { Button } from "@/components/ui/button";
 import { formatCount } from "@/lib/format";
 import { companyTagLabel, tagLabel } from "@/lib/labels";
@@ -37,6 +37,8 @@ export function relaxations(query: SearchQuery, facets: Facets | undefined): Sug
   }
   const multi = [
     ["location", (v: string) => v],
+    ["country", (v: string) => countryLabel(v)],
+    ["state", (v: string) => v],
     ["ctype", (v: string) => companyTagLabel(v)],
     ["skills", (v: string) => v],
     ["source", (v: string) => facets.source.find((b) => b.value === v)?.label ?? v],
@@ -76,7 +78,7 @@ export function EmptyState({
   const suggestions = relaxations(query, facets);
   const q = query.q?.trim();
   const shownQ = q && q.length > 36 ? `${q.slice(0, 35).trimEnd()}…` : q;
-  const extraFilters = [query.level, query.type, query.mode, query.category, query.company, query.location, query.skills, query.tag, query.ctype, query.source, query.batch].some(
+  const extraFilters = [query.level, query.type, query.mode, query.category, query.company, query.location, query.country, query.state, query.skills, query.tag, query.ctype, query.source, query.batch].some(
     (v) => Array.isArray(v) && v.length > 0,
   );
   const heading = shownQ ? `No jobs match “${shownQ}”${extraFilters ? " with these filters" : ""}` : "No jobs match all of that";

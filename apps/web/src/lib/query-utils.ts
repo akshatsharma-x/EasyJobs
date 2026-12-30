@@ -37,7 +37,7 @@ export function streamFilters(query: SearchQuery): Partial<SearchQuery> {
 /** Number of active filters (for the mobile "Filters (n)" button). */
 export function activeFilterCount(query: SearchQuery, preset?: Partial<SearchQuery>): number {
   let n = 0;
-  const lists = ["type", "level", "mode", "category", "location", "country", "company", "ctype", "skills", "batch", "source", "tag"] as const;
+  const lists = ["type", "level", "mode", "category", "location", "country", "state", "company", "ctype", "skills", "batch", "source", "tag"] as const;
   for (const key of lists) {
     const presetCount = preset?.[key]?.length ?? 0;
     n += Math.max(0, (query[key]?.length ?? 0) - presetCount);

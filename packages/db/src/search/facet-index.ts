@@ -18,9 +18,9 @@ import { FACET_DEFS, relevanceScore, textCondition, toBuckets, type TextMatch } 
 import { FILTERS, type FacetKey, type MatchableJob } from "./filters";
 
 type ScalarKey = "type" | "level" | "mode" | "category" | "company";
-type ArrayKey = "location" | "ctype" | "skills" | "batch" | "source" | "tag" | "country";
+type ArrayKey = "location" | "country" | "state" | "ctype" | "skills" | "batch" | "source" | "tag";
 const SCALARS: readonly ScalarKey[] = ["type", "level", "mode", "category", "company"];
-const ARRAYS: readonly ArrayKey[] = ["location", "ctype", "skills", "batch", "source", "tag", "country"];
+const ARRAYS: readonly ArrayKey[] = ["location", "country", "state", "ctype", "skills", "batch", "source", "tag"];
 
 class Dict {
   readonly values: string[] = [];
@@ -136,6 +136,7 @@ interface Row {
   source: string[];
   tag: string[];
   country: string[];
+  state: string[];
   salary: number | null;
   emin: number | null;
   emax: number | null;
@@ -152,6 +153,8 @@ function valuesOf(m: MatchableJob): Record<FacetKey, string[]> {
     category: [m.category],
     company: [m.companySlug],
     location: [...m.cities, ...(m.isRemote ? ["Remote"] : [])],
+    country: [...m.countries],
+    state: [...m.states],
     ctype: [...m.companyTags],
     skills: [...m.skills],
     batch: m.batches.map(String),
@@ -258,6 +261,7 @@ const SCALAR_FILTER: Partial<Record<keyof SearchQuery, ScalarKey>> = { type: "ty
 const ARRAY_FILTER: Partial<Record<keyof SearchQuery, ArrayKey>> = {
   location: "location",
   country: "country",
+  state: "state",
   ctype: "ctype",
   skills: "skills",
   batch: "batch",
@@ -368,7 +372,7 @@ export class FacetIndex {
           SELECT j.id, (extract(epoch FROM j.posted_at) * 1000)::float8 AS posted, j.is_official AS off,
                  j.job_type AS type, j.experience_level AS level, j.work_mode AS mode, j.category, j.company_slug AS company,
                  (j.cities || CASE WHEN j.is_remote THEN ARRAY['Remote']::text[] ELSE ARRAY[]::text[] END) AS location,
-                 j.company_tags AS ctype, j.skills, j.batches::text[] AS batch, j.source_ids AS source, j.tags AS tag, j.countries AS country,
+                 j.company_tags AS ctype, j.skills, j.batches::text[] AS batch, j.source_ids AS source, j.tags AS tag, j.countries AS country, j.states AS state,
                  coalesce(j.salary_inr_yearly_max, j.salary_inr_yearly_min) AS salary, j.experience_min AS emin, j.experience_max AS emax,
                  j.rank_base AS rank
           FROM jobs j WHERE j.status = 'open'`),
@@ -604,6 +608,8 @@ export class FacetIndex {
         cC = counts[FACET_X.category]!,
         cCo = counts[FACET_X.company]!;
       const cLoc = counts[FACET_X.location]!,
+        cCountry = counts[FACET_X.country]!,
+        cState = counts[FACET_X.state]!,
         cCt = counts[FACET_X.ctype]!,
         cSk = counts[FACET_X.skills]!,
         cB = counts[FACET_X.batch]!,
@@ -615,6 +621,8 @@ export class FacetIndex {
         colC = sc.category,
         colCo = sc.company;
       const aLoc = ar.location,
+        aCountry = ar.country,
+        aState = ar.state,
         aCt = ar.ctype,
         aSk = ar.skills,
         aB = ar.batch,
@@ -630,6 +638,8 @@ export class FacetIndex {
           cC[colC[i]!]!++;
           cCo[colCo[i]!]!++;
           for (let y = aLoc.off[i]!, e = aLoc.off[i + 1]!; y < e; y++) cLoc[aLoc.codes[y]!]!++;
+          for (let y = aCountry.off[i]!, e = aCountry.off[i + 1]!; y < e; y++) cCountry[aCountry.codes[y]!]!++;
+          for (let y = aState.off[i]!, e = aState.off[i + 1]!; y < e; y++) cState[aState.codes[y]!]!++;
           for (let y = aCt.off[i]!, e = aCt.off[i + 1]!; y < e; y++) cCt[aCt.codes[y]!]!++;
           for (let y = aSk.off[i]!, e = aSk.off[i + 1]!; y < e; y++) cSk[aSk.codes[y]!]!++;
           for (let y = aB.off[i]!, e = aB.off[i + 1]!; y < e; y++) cB[aB.codes[y]!]!++;
@@ -640,6 +650,10 @@ export class FacetIndex {
         const x = v - 2;
         if (x === FACET_X.location) {
           for (let y = aLoc.off[i]!, e = aLoc.off[i + 1]!; y < e; y++) cLoc[aLoc.codes[y]!]!++;
+        } else if (x === FACET_X.country) {
+          for (let y = aCountry.off[i]!, e = aCountry.off[i + 1]!; y < e; y++) cCountry[aCountry.codes[y]!]!++;
+        } else if (x === FACET_X.state) {
+          for (let y = aState.off[i]!, e = aState.off[i + 1]!; y < e; y++) cState[aState.codes[y]!]!++;
         } else if (x === FACET_X.ctype) {
           for (let y = aCt.off[i]!, e = aCt.off[i + 1]!; y < e; y++) cCt[aCt.codes[y]!]!++;
         } else if (x === FACET_X.skills) {

@@ -36,7 +36,7 @@ export interface FilterPanelProps {
   idPrefix?: string;
 }
 
-type ListKey = "type" | "level" | "mode" | "category" | "location" | "company" | "ctype" | "source" | "tag";
+type ListKey = "type" | "level" | "mode" | "category" | "location" | "country" | "state" | "company" | "ctype" | "source" | "tag";
 
 const countOf = (facet: FacetBucket[] | undefined, value: string): number =>
   facet?.find((b) => b.value.toLowerCase() === value.toLowerCase())?.count ?? 0;
@@ -399,6 +399,12 @@ export function FilterPanel(props: FilterPanelProps): React.JSX.Element {
         </Section>
         <Section title="Location" defaultOpen active={len("location")}>
           <SearchableChecklist facetKey="location" placeholder="Search cities" props={props} />
+        </Section>
+        <Section title="Country" defaultOpen active={len("country")}>
+          <SearchableChecklist facetKey="country" placeholder="Search countries" props={props} />
+        </Section>
+        <Section title="State / province" defaultOpen active={len("state")}>
+          <SearchableChecklist facetKey="state" placeholder="Search states" props={props} />
         </Section>
         <Section title="Company" active={len("company")}>
           <SearchableChecklist facetKey="company" placeholder="Search companies" props={props} withLogos />

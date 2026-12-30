@@ -34,10 +34,16 @@ export function jobPostingJsonLd(job: JobDetail, url: string): Record<string, un
   const places = job.locations
     .filter((l) => !/^remote/i.test(l))
     .map((l) => {
-      const [locality, country] = l.split(",").map((s) => s.trim());
+      const parts = l.split(",").map((s) => s.trim()).filter(Boolean);
+      const [locality, region, country] = parts.length > 2 ? parts : [parts[0], undefined, parts[1]];
       return {
         "@type": "Place",
-        address: { "@type": "PostalAddress", addressLocality: locality, ...(country ? { addressCountry: country } : {}) },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: locality,
+          ...(region ? { addressRegion: region } : {}),
+          ...(country ? { addressCountry: country } : {}),
+        },
       };
     });
   const data: Record<string, unknown> = {

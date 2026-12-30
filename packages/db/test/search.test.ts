@@ -67,7 +67,12 @@ describe("filters (SQL == JS predicate == SearchQuery doc comments)", () => {
         "location=Remote",
         "location=Remote,Chennai",
         "country=IN",
+        "country=India",
         "country=US,SG",
+        "state=Karnataka",
+        "state=karnataka",
+        "country=IN&state=Karnataka",
+        "state=California,Ontario",
         "company=amazon,tcs",
         "ctype=mnc",
         "ctype=unicorn,startup",
@@ -120,6 +125,8 @@ describe("filters (SQL == JS predicate == SearchQuery doc comments)", () => {
         const a = await search("location=bangalore");
         const b = await search("location=Bengaluru");
         expect(a.total).toBe(b.total);
+        expect((await search("country=India")).total).toBe((await search("country=in")).total);
+        expect((await search("state=karnataka")).total).toBe((await search("state=Karnataka")).total);
         expect((await search("skills=python")).total).toBe((await search("skills=Python")).total);
         expect((await search("ctype=MNC")).total).toBe((await search("ctype=mnc")).total);
       });
@@ -143,6 +150,8 @@ describe("filters (SQL == JS predicate == SearchQuery doc comments)", () => {
           case "mode": return j.workMode ? [j.workMode] : [];
           case "category": return [j.category];
           case "location": return [...j.cities, ...(j.isRemote ? ["Remote"] : [])];
+          case "country": return [...j.countries];
+          case "state": return [...j.states];
           case "company": return [j.companySlug];
           case "ctype": return [...j.companyTags];
           case "skills": return [...j.skills];
@@ -180,7 +189,7 @@ describe("filters (SQL == JS predicate == SearchQuery doc comments)", () => {
               for (const v of facetValues(j, key)) counts.set(v, (counts.get(v) ?? 0) + 1);
             }
             for (const b of res.facets[key]) expect(b.count, `${key}=${b.value}`).toBe(counts.get(b.value) ?? 0);
-            const expectedLen = ["location", "company", "skills", "ctype", "batch", "source", "tag"].includes(key) ? Math.min(30, counts.size) : counts.size;
+            const expectedLen = ["location", "country", "state", "company", "skills", "ctype", "batch", "source", "tag"].includes(key) ? Math.min(30, counts.size) : counts.size;
             expect(res.facets[key].length, key).toBeGreaterThanOrEqual(expectedLen);
             const sorted = [...res.facets[key]].map((b) => b.count);
             expect(sorted).toEqual([...sorted].sort((a, b) => b - a));
@@ -195,6 +204,9 @@ describe("filters (SQL == JS predicate == SearchQuery doc comments)", () => {
         for (const b of res.facets.mode) expect(b.label).toBe(LABELS.workMode[b.value as keyof typeof LABELS.workMode]);
         for (const b of res.facets.category) expect(b.label).toBe(LABELS.category[b.value as keyof typeof LABELS.category]);
         for (const b of res.facets.ctype) expect(b.label).toBe(LABELS.companyTag[b.value as keyof typeof LABELS.companyTag]);
+        for (const b of res.facets.country) expect(b.label).not.toBe(b.value);
+        expect(res.facets.country.find((b) => b.value === "IN")?.label).toBe("India");
+        expect(res.facets.state.find((b) => b.value === "Karnataka")?.label).toBe("Karnataka");
         expect(res.facets.company.find((b) => b.value === "amazon")?.label).toBe("Amazon");
         expect(res.facets.source.find((b) => b.value === "coursejoiner")?.label).toBe("CourseJoiner");
         expect(res.facets.tag.find((b) => b.value === "off-campus")?.label).toBe("Off-campus");

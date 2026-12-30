@@ -165,7 +165,7 @@ describe("contract: every documented route answers with its strict schema", () =
 
 /* ───────────────────────────── facets = totals ───────────────────────────── */
 
-const FACET_KEYS = ["type", "level", "mode", "category", "location", "company", "ctype", "skills", "batch", "source", "tag"] as const satisfies readonly (keyof Facets)[];
+const FACET_KEYS = ["type", "level", "mode", "category", "location", "country", "state", "company", "ctype", "skills", "batch", "source", "tag"] as const satisfies readonly (keyof Facets)[];
 
 /** The same query with facet group `key` replaced by the single value `value`. */
 function withOnly(qs: string, key: (typeof FACET_KEYS)[number], value: string): string {

@@ -157,7 +157,8 @@ describe("formatExperience", () => {
 describe("formatLocations / formatBatches", () => {
   it("summarises locations", () => {
     expect(formatLocations(["Bengaluru, IN"], false)).toBe("Bengaluru");
-    expect(formatLocations(["Bengaluru, IN", "Pune, IN", "Chennai, IN"], false)).toBe("Bengaluru +2");
+    expect(formatLocations(["Bengaluru, Karnataka, IN"], false)).toBe("Bengaluru, Karnataka");
+    expect(formatLocations(["Bengaluru, Karnataka, IN", "Pune, Maharashtra, IN"], false)).toBe("Bengaluru, Karnataka +1");
     expect(formatLocations(["London, GB"], false)).toBe("London, GB");
     expect(formatLocations(["Remote (India)"], true)).toBe("Remote (India)");
     expect(formatLocations([], true)).toBe("Remote");

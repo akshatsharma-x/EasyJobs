@@ -4,7 +4,7 @@
  * Semantics follow the SearchQuery doc comments: lists are OR within a filter, AND across filters.
  */
 import { sql, type SQL } from "drizzle-orm";
-import { COMPANY_TAGS, POSTED_WITHIN_MS, type Facets, type SearchQuery } from "@easyjobs/contract";
+import { COMPANY_TAGS, POSTED_WITHIN_MS, countryCode, type Facets, type SearchQuery } from "@easyjobs/contract";
 import { intArray, textArray } from "../sql-util";
 
 export type FacetKey = keyof Facets;
@@ -18,6 +18,7 @@ export interface MatchableJob {
   category: string;
   cities: readonly string[];
   countries: readonly string[];
+  states: readonly string[];
   isRemote: boolean;
   companySlug: string;
   companyTags: readonly string[];
@@ -104,10 +105,17 @@ export const FILTERS: readonly FilterDef[] = [
   },
   {
     key: "country",
-    facet: null,
+    facet: "country",
     active: (q) => has(q.country),
     sql: (q) => sql`j.countries && ${textArray(q.country!)}`,
     test: (j, q) => overlaps(j.countries, q.country!),
+  },
+  {
+    key: "state",
+    facet: "state",
+    active: (q) => has(q.state),
+    sql: (q) => sql`j.states && ${textArray(q.state!)}`,
+    test: (j, q) => overlaps(j.states, q.state!),
   },
   {
     key: "company",
@@ -223,6 +231,7 @@ export const CITY_ALIASES: Record<string, string> = {
 /** Lower-case → canonical lookups for values that come from data (cities, skills, tags, sources). */
 export interface FilterDictionary {
   cities?: ReadonlyMap<string, string>;
+  states?: ReadonlyMap<string, string>;
   skills?: ReadonlyMap<string, string>;
   tags?: ReadonlyMap<string, string>;
   sources?: ReadonlyMap<string, string>;
@@ -252,6 +261,8 @@ export function canonicalizeQuery(q: SearchQuery, dict: FilterDictionary = {}): 
   return {
     ...q,
     location: canon(location, dict.cities, CITY_ALIASES)?.map((v) => (isRemoteToken(v) ? "Remote" : v)),
+    country: q.country ? [...new Set(q.country.map(countryCode))] : undefined,
+    state: canon(q.state, dict.states),
     skills: canon(q.skills, dict.skills),
     tag: canon(q.tag, dict.tags),
     source: canon(q.source, dict.sources),

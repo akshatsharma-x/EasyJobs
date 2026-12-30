@@ -16,7 +16,7 @@ const emptySearch: JobsSearchResponse = {
   pageSize: 20,
   total: 0,
   totalPages: 0,
-  facets: { type: [], level: [], mode: [], category: [], location: [], company: [], ctype: [], skills: [], batch: [], source: [], tag: [] },
+  facets: { type: [], level: [], mode: [], category: [], location: [], country: [], state: [], company: [], ctype: [], skills: [], batch: [], source: [], tag: [] },
   tookMs: 3,
 };
 

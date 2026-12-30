@@ -13,6 +13,9 @@ import {
   JOB_TYPES,
   LABELS,
   POSTED_WITHIN_MS,
+  canonicalState,
+  countryCode,
+  countryLabel,
   type CompaniesResponse,
   type CompanySummary,
   type ExperienceLevel,
@@ -64,9 +67,9 @@ export interface MockApiOptions {
 
 type FacetKey = keyof Facets;
 
-const FACET_KEYS: readonly FacetKey[] = ["type", "level", "mode", "category", "location", "company", "ctype", "skills", "batch", "source", "tag"];
+const FACET_KEYS: readonly FacetKey[] = ["type", "level", "mode", "category", "location", "country", "state", "company", "ctype", "skills", "batch", "source", "tag"];
 const FACET_KEY_SET = new Set<string>(FACET_KEYS);
-const FACET_CAPS: Partial<Record<FacetKey, number>> = { skills: 40, location: 60, company: 60 };
+const FACET_CAPS: Partial<Record<FacetKey, number>> = { skills: 40, location: 60, state: 60, company: 60 };
 
 const DAY = 86_400_000;
 const CACHE_MS = 30_000;
@@ -86,6 +89,7 @@ interface IndexedJob {
   /** canonical city names (display case) */
   cityNames: string[];
   countries: string[];
+  states: string[];
   /** INR / yr, max ?? min */
   salaryInr: number | null;
   titleLower: string;
@@ -109,6 +113,7 @@ function indexJob(spec: MockJobSpec, now: number): IndexedJob {
   const item = toListItem(spec, now);
   const cityNames = spec.locations.map((l) => l.city).filter((c): c is string => c !== null);
   const countries = [...new Set(spec.locations.map((l) => l.country).filter((c): c is string => c !== null))];
+  const states = [...new Set(spec.locations.map((l) => l.state).filter((s): s is string => s !== null))];
   return {
     spec,
     item,
@@ -117,6 +122,7 @@ function indexJob(spec: MockJobSpec, now: number): IndexedJob {
     cityKeys: cityNames.map((c) => c.toLowerCase()),
     cityNames,
     countries,
+    states,
     salaryInr: spec.salaryInrYearlyMax ?? spec.salaryInrYearlyMin,
     titleLower: spec.title.toLowerCase(),
     titleWords: tokenize(spec.title),
@@ -212,8 +218,12 @@ function compileFilters(q: Partial<SearchQuery>, now: number): CompiledFilter[] 
     filters.push({ key: "location", test: (j) => (remote && j.item.isRemote) || j.cityKeys.some((c) => wanted.has(c)) });
   }
   if (q.country?.length) {
-    const set = new Set(q.country.map((c) => c.toUpperCase()));
+    const set = new Set(q.country.map(countryCode));
     filters.push({ key: "country", test: (j) => j.countries.some((c) => set.has(c)) });
+  }
+  if (q.state?.length) {
+    const set = lowerSet(q.state);
+    filters.push({ key: "state", test: (j) => j.states.some((s) => set.has(s.toLowerCase())) });
   }
   if (q.company?.length) {
     const set = lowerSet(q.company);
@@ -308,6 +318,10 @@ function facetValues(job: IndexedJob, key: FacetKey): string[] {
       return [item.category];
     case "location":
       return item.isRemote ? [...job.cityNames, "Remote"] : job.cityNames;
+    case "country":
+      return job.countries;
+    case "state":
+      return job.states;
     case "company":
       return [item.company.slug];
     case "ctype":
@@ -335,6 +349,8 @@ function facetLabel(key: FacetKey, value: string): string {
       return (LABELS.workMode as Record<string, string>)[value] ?? value;
     case "category":
       return (LABELS.category as Record<string, string>)[value] ?? value;
+    case "country":
+      return countryLabel(value);
     case "company":
       return COMPANY_NAME.get(value) ?? value;
     case "ctype":
@@ -354,7 +370,7 @@ function selectedValues(q: SearchQuery, key: FacetKey): string[] {
 }
 
 function buildFacet(pool: IndexedJob[], key: FacetKey, q: SearchQuery): FacetBucket[] {
-  const caseless = key === "location" || key === "skills" || key === "company";
+  const caseless = key === "location" || key === "country" || key === "state" || key === "skills" || key === "company";
   const counts = new Map<string, { value: string; count: number }>();
   for (const job of pool) {
     for (const value of new Set(facetValues(job, key))) {
@@ -385,6 +401,8 @@ function normalizeQuery(input: Partial<SearchQuery>): SearchQuery {
   const q: SearchQuery = { ...DEFAULT_SEARCH_QUERY, ...input };
   q.page = Math.max(1, Math.floor(Number(q.page) || 1));
   q.pageSize = Math.min(50, Math.max(1, Math.floor(Number(q.pageSize) || DEFAULT_SEARCH_QUERY.pageSize)));
+  if (q.country) q.country = [...new Set(q.country.map(countryCode))];
+  if (q.state) q.state = [...new Set(q.state.map(canonicalState))];
   return q;
 }
 

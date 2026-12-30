@@ -101,6 +101,8 @@ export const facetsSchema: z.ZodType<Facets> = z.strictObject({
   mode: z.array(bucket),
   category: z.array(bucket),
   location: z.array(bucket),
+  country: z.array(bucket),
+  state: z.array(bucket),
   company: z.array(bucket),
   ctype: z.array(bucket),
   skills: z.array(bucket),

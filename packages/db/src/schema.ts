@@ -69,6 +69,8 @@ export const jobs = pgTable(
     cities: text("cities").array().notNull().default(emptyText),
     /** Derived from locations: ISO alpha-2, upper case. */
     countries: text("countries").array().notNull().default(emptyText),
+    /** Derived from locations: canonical state/province names. */
+    states: text("states").array().notNull().default(emptyText),
     companyTags: text("company_tags").array().notNull().default(emptyText),
     skills: text("skills").array().notNull().default(emptyText),
     batches: integer("batches").array().notNull().default(sql`'{}'::int[]`),
@@ -117,6 +119,7 @@ export const jobs = pgTable(
     index("jobs_status_posted_idx").on(t.status, t.postedAt.desc()),
     index("jobs_cities_idx").using("gin", t.cities),
     index("jobs_countries_idx").using("gin", t.countries),
+    index("jobs_states_idx").using("gin", t.states),
     index("jobs_skills_idx").using("gin", t.skills),
     index("jobs_batches_idx").using("gin", t.batches),
     index("jobs_tags_idx").using("gin", t.tags),

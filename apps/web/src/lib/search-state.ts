@@ -16,7 +16,7 @@ export { activeFilterCount, applyPatch, mergePreset, streamFilters, type QueryPa
 type UrlKey = Exclude<keyof SearchQuery, "page" | "pageSize">;
 
 const URL_KEYS = [
-  "q", "type", "level", "mode", "category", "location", "country", "company", "ctype", "skills",
+  "q", "type", "level", "mode", "category", "location", "country", "state", "company", "ctype", "skills",
   "batch", "source", "tag", "official", "posted", "salaryMin", "exp", "sort",
 ] as const satisfies readonly UrlKey[];
 
@@ -41,6 +41,7 @@ const parsers = {
   category: contractParser("category"),
   location: contractParser("location"),
   country: contractParser("country"),
+  state: contractParser("state"),
   company: contractParser("company"),
   ctype: contractParser("ctype"),
   skills: contractParser("skills"),

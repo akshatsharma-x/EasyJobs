@@ -49,6 +49,8 @@ test.describe("real API · filters", () => {
       ["Experience level", "level"],
       ["Work mode", "mode"],
       ["Location", "location"],
+      ["Country", "country"],
+      ["State / province", "state"],
       ["Company", "company"],
       ["Category", "category"],
       ["Source", "source"],
@@ -120,6 +122,16 @@ test.describe("real API · filters", () => {
     await page.goBack();
     await expect(page).not.toHaveURL(/level=/);
     await expectTotalsAgree(page);
+  });
+
+  test("country and state filters accept names (India, Karnataka) and match the API", async ({ page }) => {
+    for (const [param, name] of [["country", "India"], ["state", "Karnataka"]] as const) {
+      await page.goto(`/jobs?${param}=${name}`);
+      await expect(page.getByTestId("job-card").first()).toBeVisible();
+      await expect.poll(async () => uiTotal(page), { timeout: 15_000 }).toBeGreaterThan(0);
+      await expectTotalsAgree(page);
+      await expect(page.getByTestId("active-filters")).toContainText(name);
+    }
   });
 
   test("smart chips: 'remote fresher jobs' becomes filters the API agrees with", async ({ page }) => {

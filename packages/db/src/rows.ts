@@ -23,6 +23,7 @@ export const LIST_COLUMNS: SQL = sql.raw(
     "j.locations",
     "j.cities",
     "j.countries",
+    "j.states",
     `j.is_remote AS "isRemote"`,
     `j.work_mode AS "workMode"`,
     `j.job_type AS "jobType"`,
@@ -60,7 +61,7 @@ export const DETAIL_COLUMNS: SQL = sql.raw(
 export type ListRow = Pick<
   JobRecord,
   | "id" | "slug" | "title" | "company" | "companySlug" | "companyDomain" | "companyLogoUrl" | "companyTags" | "locations"
-  | "cities" | "countries" | "isRemote" | "workMode" | "jobType" | "experienceLevel" | "experienceMin" | "experienceMax"
+  | "cities" | "countries" | "states" | "isRemote" | "workMode" | "jobType" | "experienceLevel" | "experienceMin" | "experienceMax"
   | "batches" | "salary" | "salaryInrYearlyMin" | "salaryInrYearlyMax" | "skills" | "category" | "tags" | "postedAt"
   | "applyUrl" | "isOfficial" | "sources" | "sourceIds" | "summary" | "status"
 >;
@@ -114,6 +115,7 @@ export function toMatchable(r: ListRow): MatchableJob {
     category: r.category,
     cities: r.cities,
     countries: r.countries,
+    states: r.states,
     isRemote: r.isRemote,
     companySlug: r.companySlug,
     companyTags: r.companyTags,

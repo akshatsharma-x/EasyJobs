@@ -392,7 +392,7 @@ function batchList(batches: number[]): string {
 }
 
 function toLocation(city: CityDef): MockLocation {
-  return { display: `${city.name}, ${city.country}`, city: city.name, state: city.state, country: city.country };
+  return { display: [city.name, city.state, city.country].filter(Boolean).join(", "), city: city.name, state: city.state, country: city.country };
 }
 
 function cityDef(name: string): CityDef {

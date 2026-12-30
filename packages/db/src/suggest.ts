@@ -97,7 +97,7 @@ export class SuggestIndex {
   }
 
   private async build(): Promise<void> {
-    const [titles, companies, locations, skills, tags, sources] = await Promise.all([
+    const [titles, companies, locations, states, skills, tags, sources] = await Promise.all([
       this.db.query<{ text: string; count: number }>(sql`
         SELECT title AS text, count(*)::int AS count FROM jobs WHERE status = 'open'
         GROUP BY title ORDER BY count DESC, title LIMIT 25000`),
@@ -107,6 +107,8 @@ export class SuggestIndex {
       this.db.query<{ text: string; count: number }>(sql`
         SELECT u.v AS text, count(*)::int AS count FROM jobs j CROSS JOIN LATERAL unnest(j.cities) AS u(v)
         WHERE j.status = 'open' GROUP BY 1 ORDER BY 2 DESC LIMIT 5000`),
+      this.db.query<{ text: string }>(sql`
+        SELECT DISTINCT u.v AS text FROM jobs j CROSS JOIN LATERAL unnest(j.states) AS u(v) WHERE j.status = 'open' LIMIT 2000`),
       this.db.query<{ text: string; count: number }>(sql`
         SELECT u.v AS text, count(*)::int AS count FROM jobs j CROSS JOIN LATERAL unnest(j.skills) AS u(v)
         WHERE j.status = 'open' GROUP BY 1 ORDER BY 2 DESC LIMIT 10000`),
@@ -121,6 +123,7 @@ export class SuggestIndex {
     const lookup = (xs: readonly string[]): Map<string, string> => new Map(xs.map((x) => [x.toLowerCase(), x]));
     this.dict = {
       cities: lookup(locations.map((r) => r.text)),
+      states: lookup(states.map((r) => r.text)),
       skills: lookup(skills.map((r) => r.text)),
       tags: lookup(tags.map((r) => r.text)),
       sources: lookup(sources.map((r) => r.id)),

@@ -46,6 +46,8 @@ const PREDICATES: Record<keyof Facets, (job: JobListItem, value: string) => bool
   mode: (j, v) => j.workMode === v,
   category: (j, v) => j.category === v,
   location: (j, v) => (v === "Remote" ? j.isRemote : j.locations.some((l) => l.startsWith(`${v},`))),
+  country: (j, v) => j.locations.some((l) => l.endsWith(`, ${v}`) || (v === "IN" && l.includes("(India)"))),
+  state: (j, v) => j.locations.some((l) => l.split(",").map((s) => s.trim()).includes(v)),
   company: (j, v) => j.company.slug === v,
   ctype: (j, v) => j.company.tags.includes(v),
   skills: (j, v) => j.skills.some((s) => s.toLowerCase() === v.toLowerCase()),
@@ -180,6 +182,12 @@ describe("filters", () => {
     expect(us.every((j) => j.locations.some((l) => l.endsWith(", US")))).toBe(true);
     const india = (await search({ country: ["in"] })).total;
     expect(india).toBeGreaterThan(total * 0.8);
+    expect((await search({ country: ["India"] })).total).toBe(india);
+
+    const karnataka = await everything({ state: ["Karnataka"] });
+    expect(karnataka.length).toBeGreaterThan(0);
+    expect(karnataka.every((j) => j.locations.some((l) => l.split(",").map((s) => s.trim()).includes("Karnataka")))).toBe(true);
+    expect((await search({ state: ["karnataka"] })).total).toBe(karnataka.length);
   });
 });
 

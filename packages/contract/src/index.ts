@@ -122,6 +122,54 @@ export const LABELS = {
   sort: Record<SortBy, string>;
 };
 
+/** ISO alpha-2 → English name for countries EasyJobs normalises (facet labels + filter aliases). */
+export const COUNTRY_LABELS: Record<string, string> = {
+  IN: "India", US: "United States", GB: "United Kingdom", CA: "Canada", DE: "Germany", FR: "France", NL: "Netherlands",
+  IE: "Ireland", ES: "Spain", PT: "Portugal", IT: "Italy", CH: "Switzerland", AT: "Austria", BE: "Belgium",
+  LU: "Luxembourg", SE: "Sweden", NO: "Norway", DK: "Denmark", FI: "Finland", IS: "Iceland", PL: "Poland",
+  CZ: "Czechia", SK: "Slovakia", HU: "Hungary", RO: "Romania", BG: "Bulgaria", GR: "Greece", HR: "Croatia",
+  RS: "Serbia", SI: "Slovenia", EE: "Estonia", LV: "Latvia", LT: "Lithuania", UA: "Ukraine", TR: "Turkey",
+  CY: "Cyprus", MT: "Malta", IL: "Israel", AE: "United Arab Emirates", SA: "Saudi Arabia", QA: "Qatar",
+  KW: "Kuwait", BH: "Bahrain", OM: "Oman", JO: "Jordan", EG: "Egypt", SG: "Singapore", MY: "Malaysia",
+  ID: "Indonesia", TH: "Thailand", VN: "Vietnam", PH: "Philippines", JP: "Japan", KR: "South Korea", CN: "China",
+  HK: "Hong Kong", TW: "Taiwan", AU: "Australia", NZ: "New Zealand", LK: "Sri Lanka", BD: "Bangladesh",
+  PK: "Pakistan", NP: "Nepal", BT: "Bhutan", MV: "Maldives", ZA: "South Africa", NG: "Nigeria", KE: "Kenya",
+  GH: "Ghana", RW: "Rwanda", MA: "Morocco", BR: "Brazil", MX: "Mexico", AR: "Argentina", CO: "Colombia",
+  CL: "Chile", PE: "Peru", UY: "Uruguay", CR: "Costa Rica", RU: "Russia",
+};
+const COUNTRY_ALIASES: Record<string, string> = {
+  bharat: "IN", ind: "IN", "republic of india": "IN", usa: "US", "united states of america": "US", america: "US",
+  uk: "GB", "great britain": "GB", britain: "GB", uae: "AE", ksa: "SA", holland: "NL", deutschland: "DE",
+  espana: "ES", italia: "IT", polska: "PL", turkiye: "TR", "czech republic": "CZ", korea: "KR",
+  "russian federation": "RU",
+};
+const COUNTRY_LOOKUP: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(COUNTRY_LABELS).map(([code, name]) => [name.toLowerCase(), code])),
+  ...COUNTRY_ALIASES,
+};
+/** Canonical ISO alpha-2 code for a country name or code ("India" → "IN", "in" → "IN"). */
+export function countryCode(value: string): string {
+  const trimmed = value.trim();
+  return COUNTRY_LOOKUP[trimmed.toLowerCase()] ?? trimmed.toUpperCase();
+}
+/** Display name for a country code ("IN" → "India"); unknown codes pass through. */
+export function countryLabel(value: string): string {
+  const code = value.trim().toUpperCase();
+  return COUNTRY_LABELS[code] ?? value;
+}
+
+const STATE_NAMES = (
+  "Karnataka|Maharashtra|Tamil Nadu|Telangana|Andhra Pradesh|Kerala|Delhi|Haryana|Uttar Pradesh|West Bengal|Gujarat|Rajasthan|Madhya Pradesh|Punjab|Bihar|Jharkhand|Odisha|Assam|Chhattisgarh|Uttarakhand|Himachal Pradesh|Jammu and Kashmir|Goa|Puducherry|Chandigarh|Manipur|Meghalaya|Tripura|Mizoram|Nagaland|Sikkim|Arunachal Pradesh|Ladakh|Andaman and Nicobar Islands|Dadra and Nagar Haveli and Daman and Diu|Lakshadweep|" +
+  "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|District of Columbia|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|" +
+  "Ontario|British Columbia|Quebec|Alberta|Manitoba|Saskatchewan|Nova Scotia|New Brunswick|Newfoundland and Labrador|Prince Edward Island|New South Wales|Victoria|Queensland|Western Australia|South Australia|Tasmania|Australian Capital Territory|Northern Territory|England|Scotland|Wales|Northern Ireland|Sindh|Bavaria"
+).split("|");
+const STATE_LOOKUP = new Map(STATE_NAMES.map((s) => [s.toLowerCase(), s]));
+/** Canonical state/province name, case-insensitively ("karnataka" → "Karnataka"); unknown values pass through. */
+export function canonicalState(value: string): string {
+  const trimmed = value.trim();
+  return STATE_LOOKUP.get(trimmed.toLowerCase()) ?? trimmed;
+}
+
 /* ─────────────────────────── Core data types ─────────────────────────── */
 
 export interface Salary {
@@ -318,7 +366,7 @@ export interface JobListItem {
   slug: string;
   title: string;
   company: JobCompanyRef;
-  /** Display strings — "Bengaluru, IN", "Remote (India)" */
+  /** Display strings — "Bengaluru, Karnataka, IN", "Remote (India)" */
   locations: string[];
   isRemote: boolean;
   workMode: WorkMode | null;
@@ -365,6 +413,8 @@ export interface Facets {
   mode: FacetBucket[];
   category: FacetBucket[];
   location: FacetBucket[];
+  country: FacetBucket[];
+  state: FacetBucket[];
   company: FacetBucket[];
   ctype: FacetBucket[];
   skills: FacetBucket[];
@@ -512,8 +562,10 @@ export interface SearchQuery {
   category?: JobCategory[];
   /** Canonical city names ("Bengaluru") or "Remote" */
   location?: string[];
-  /** ISO alpha-2 */
+  /** ISO alpha-2 codes; country names like "India" are canonicalised. */
   country?: string[];
+  /** Canonical state/province names ("Karnataka", "California"). */
+  state?: string[];
   /** Company slugs */
   company?: string[];
   /** Company tags (CompanyTag values) — MNC, startup, unicorn, … */
@@ -539,7 +591,7 @@ export interface SearchQuery {
 export const DEFAULT_SEARCH_QUERY: SearchQuery = { posted: "any", sort: "relevance", page: 1, pageSize: 20 };
 
 const QUERY_KEYS = [
-  "q", "type", "level", "mode", "category", "location", "country", "company", "ctype", "skills", "batch",
+  "q", "type", "level", "mode", "category", "location", "country", "state", "company", "ctype", "skills", "batch",
   "source", "tag", "official", "posted", "salaryMin", "exp", "sort", "page", "pageSize",
 ] as const satisfies readonly (keyof SearchQuery)[];
 
@@ -595,7 +647,8 @@ export function parseSearchQuery(input: QueryInput): SearchQuery {
     mode: enumList(get("mode"), WORK_MODES),
     category: enumList(get("category"), JOB_CATEGORIES),
     location: strList(get("location")),
-    country: strList(get("country"))?.map((c) => c.toUpperCase()),
+    country: strList(get("country"))?.map(countryCode),
+    state: strList(get("state"))?.map(canonicalState),
     company: strList(get("company"))?.map((c) => c.toLowerCase()),
     ctype: strList(get("ctype")),
     skills: strList(get("skills")),

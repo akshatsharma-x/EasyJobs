@@ -4,7 +4,7 @@
  * index (facet-index.ts) reuses the text matching and must agree with these results exactly (tested).
  */
 import { sql, type SQL } from "drizzle-orm";
-import { LABELS, type FacetBucket, type Facets, type JobListItem, type SearchQuery } from "@easyjobs/contract";
+import { LABELS, countryLabel, type FacetBucket, type Facets, type JobListItem, type SearchQuery } from "@easyjobs/contract";
 import type { Executor } from "../client";
 import { labelForCompanyTag, labelForTag } from "../merge";
 import { LIST_COLUMNS, toListItem, type ListRow } from "../rows";
@@ -151,6 +151,8 @@ export const FACET_DEFS: readonly FacetDef[] = [
     label: (v) => v,
     selected: (q) => q.location ?? [],
   },
+  { key: "country", expr: sql`j.countries`, array: true, top: TOP_BUCKETS, label: countryLabel, selected: (q) => q.country ?? [] },
+  { key: "state", expr: sql`j.states`, array: true, top: TOP_BUCKETS, label: (v) => v, selected: (q) => q.state ?? [] },
   { key: "company", expr: sql`j.company_slug`, array: false, top: TOP_BUCKETS, labelJoin: "companies", label: (v) => v, selected: (q) => q.company ?? [] },
   { key: "ctype", expr: sql`j.company_tags`, array: true, top: TOP_BUCKETS, label: labelForCompanyTag, selected: (q) => q.ctype ?? [] },
   { key: "skills", expr: sql`j.skills`, array: true, top: TOP_BUCKETS, label: (v) => v, selected: (q) => q.skills ?? [] },

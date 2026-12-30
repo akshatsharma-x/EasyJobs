@@ -29,6 +29,7 @@ export interface JobRecord {
   locations: JobLocation[];
   cities: string[];
   countries: string[];
+  states: string[];
   workMode: WorkMode | null;
   isRemote: boolean;
   jobType: JobType;
@@ -99,6 +100,7 @@ export const JOB_COLUMNS: ColumnSpec<JobRecord> = [
   ["locations", "locations", "jsonb"],
   ["cities", "cities", "text[]"],
   ["countries", "countries", "text[]"],
+  ["states", "states", "text[]"],
   ["workMode", "work_mode", "text"],
   ["isRemote", "is_remote", "boolean"],
   ["jobType", "job_type", "text"],
