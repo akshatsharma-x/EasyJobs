@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -67,17 +68,31 @@ export function CategoryBento({ buckets, skills = {} }: { buckets: FacetBucket[]
         const wide = i === 1;
         const tileSkills = skills[b.value] ?? [];
         return (
-          <li key={b.value} className={cn(big && "col-span-2 row-span-2", wide && "col-span-2")}>
+          <li
+            key={b.value}
+            className={cn("reveal reveal-stagger h-full", big && "col-span-2 row-span-2", wide && "col-span-2")}
+            style={{ "--i": i } as CSSProperties}
+          >
             <Link
               href={jobsHref({ category: [category] })}
               prefetch={false}
               className={cn(
-                "group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md",
+                "group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-4 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_20px_40px_-28px_var(--glow)]",
                 big && "p-5 sm:p-6",
               )}
             >
+              {/* Soft brand glow that blooms on hover */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-14 -top-14 size-36 rounded-full bg-brand/15 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+              />
               <span className="flex items-start justify-between">
-                <span className={cn("grid place-items-center rounded-xl bg-muted text-foreground transition-colors duration-200 group-hover:bg-brand-soft group-hover:text-brand-text", big ? "size-11" : "size-9")}>
+                <span
+                  className={cn(
+                    "grid place-items-center rounded-xl bg-muted text-foreground transition-[transform,background-color,color] duration-300 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-105 group-hover:bg-brand-soft group-hover:text-brand-text",
+                    big ? "size-11" : "size-9",
+                  )}
+                >
                   <Icon className={big ? "size-5" : "size-[18px]"} />
                 </span>
                 <ArrowUpRight className="size-4 text-subtle-foreground transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />

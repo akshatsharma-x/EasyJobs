@@ -3,27 +3,62 @@ import { ArrowRight } from "lucide-react";
 import { DEFAULT_SEARCH_QUERY } from "@easyjobs/contract";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { LiveDot } from "@/components/live-dot";
+import { cn } from "@/lib/cn";
 import { QUICK_CHIPS } from "@/lib/presets";
 import { HeroSearch } from "@/components/home/hero-search";
+import { HeroAmbient } from "@/components/home/hero-ambient";
+import { HeroFloatingJobs } from "@/components/home/hero-floating";
 import { LiveStrip } from "@/components/home/live-strip";
 import { LogoMarquee } from "@/components/home/logo-marquee";
+import { StatsBand } from "@/components/home/stats-band";
 import { JustPosted } from "@/components/home/just-posted";
+import { HowItWorks } from "@/components/home/how-it-works";
 import { CategoryBento } from "@/components/home/category-bento";
 import { TopCompanies } from "@/components/home/top-companies";
 import { BatchBand } from "@/components/home/batch-band";
+import { CtaBand } from "@/components/home/cta-band";
 
 export const dynamic = "force-dynamic";
 
-function SectionHeading({ id, title, sub, href, cta }: { id?: string; title: string; sub?: string; href?: string; cta?: string }): React.JSX.Element {
+function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  sub,
+  href,
+  cta,
+  reveal = true,
+}: {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  sub?: string;
+  href?: string;
+  cta?: string;
+  reveal?: boolean;
+}): React.JSX.Element {
   return (
-    <div className="mb-6 flex items-end justify-between gap-6">
+    <div className={cn("mb-7 flex items-end justify-between gap-6", reveal && "reveal")}>
       <div>
-        <h2 id={id} className="text-[22px] font-semibold tracking-[-0.03em] sm:text-[26px]">{title}</h2>
-        {sub && <p className="mt-1.5 text-[15px] text-muted-foreground">{sub}</p>}
+        {eyebrow && (
+          <p className="mb-2 inline-flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-brand-text">
+            <span aria-hidden="true" className="h-px w-5 bg-gradient-to-r from-brand to-transparent" />
+            {eyebrow}
+          </p>
+        )}
+        <h2 id={id} className="text-[24px] font-semibold tracking-[-0.03em] sm:text-[30px]">
+          {title}
+        </h2>
+        {sub && <p className="mt-2 text-[15px] text-muted-foreground">{sub}</p>}
       </div>
       {href && (
-        <Link href={href} prefetch={false} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-          {cta} <ArrowRight className="size-4" />
+        <Link
+          href={href}
+          prefetch={false}
+          className="group inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {cta} <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
         </Link>
       )}
     </div>
@@ -51,21 +86,35 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   return (
     <>
       <section className="relative overflow-hidden border-b border-border">
-        <div aria-hidden="true" className="hero-dots pointer-events-none absolute inset-0" />
-        <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-x-0 -top-24 h-[520px]" />
-        <div className="container-page relative pb-14 pt-16 sm:pb-20 sm:pt-24">
+        <HeroAmbient />
+        <div className="container-page relative pb-14 pt-14 sm:pb-20 sm:pt-24">
+          <HeroFloatingJobs jobs={latest.data} />
           <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-6 flex animate-fade-up justify-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-card/70 px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80 shadow-xs backdrop-blur">
+                <LiveDot />
+                <span>
+                  <span className="font-semibold text-foreground">Live</span> · New roles appear within minutes
+                </span>
+              </span>
+            </div>
             <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[52px] sm:leading-[1.03] lg:text-[64px]">
               Every internship and job.
               <br />
-              The <span className="text-brand-text">minute</span> it&apos;s posted.
+              The <span className="text-aurora">minute</span> it&apos;s posted.
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-[16px] leading-relaxed text-muted-foreground sm:text-[18px]">
               We scan 1,000+ official career sites and top job boards every few minutes.
             </p>
           </div>
-          <div className="mx-auto mt-9 max-w-3xl">
-            <HeroSearch />
+          <div className="relative mx-auto mt-9 max-w-3xl">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-4 -inset-y-3 rounded-[30px] bg-gradient-to-r from-brand/20 via-[#7c5cff]/15 to-[#0ea5e9]/20 opacity-70 blur-2xl"
+            />
+            <div className="relative">
+              <HeroSearch />
+            </div>
           </div>
           <div className="mx-auto max-w-4xl">
             <nav
@@ -93,10 +142,17 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         </div>
       </section>
 
-      <div className="container-page grid gap-16 pt-14 sm:gap-20 sm:pt-20">
+      <div className="container-page grid gap-16 pt-12 sm:gap-24 sm:pt-14">
+        <StatsBand stats={stats} />
+
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-10">
-          <div className="order-2 lg:order-1 lg:pt-4">
-            <SectionHeading title="Fresh off the career pages" sub="New roles land here seconds after we spot them — official sites first, duplicates merged." />
+          <div className="reveal order-2 lg:order-1 lg:pt-4">
+            <SectionHeading
+              eyebrow="Live feed"
+              title="Fresh off the career pages"
+              sub="New roles land here seconds after we spot them — official sites first, duplicates merged."
+              reveal={false}
+            />
             <ul className="mt-7 grid gap-4 text-[14.5px] text-muted-foreground">
               {[
                 ["Official first", "Each listing links to the company's own careers page whenever one exists."],
@@ -111,15 +167,13 @@ export default async function HomePage(): Promise<React.JSX.Element> {
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-2">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className="group">
                 <Link href="/jobs" prefetch={false}>
-                  Browse all jobs <ArrowRight className="size-4" />
+                  Browse all jobs <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="ghost">
-                <Link href="/about" prefetch={false}>
-                  How it works
-                </Link>
+                <a href="#how-it-works">How it works</a>
               </Button>
             </div>
           </div>
@@ -128,17 +182,28 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           </div>
         </div>
 
+        <HowItWorks />
+
         <section aria-labelledby="categories">
-          <SectionHeading id="categories" title="Browse by category" sub="Counts update live as roles open and close." href="/jobs" cta="All jobs" />
+          <SectionHeading id="categories" eyebrow="Explore" title="Browse by category" sub="Counts update live as roles open and close." href="/jobs" cta="All jobs" />
           <CategoryBento buckets={latest.facets.category} skills={Object.fromEntries(featuredSkills)} />
         </section>
 
         <section aria-labelledby="top-companies-h">
-          <SectionHeading id="top-companies-h" title="Top companies hiring" sub="Big tech, unicorns, GCCs and Indian IT — straight from their career sites." href="/companies" cta="All companies" />
+          <SectionHeading
+            id="top-companies-h"
+            eyebrow="Who's hiring"
+            title="Top companies hiring"
+            sub="Big tech, unicorns, GCCs and Indian IT — straight from their career sites."
+            href="/companies"
+            cta="All companies"
+          />
           <TopCompanies companies={companies.data.slice(0, 8)} />
         </section>
 
         <BatchBand buckets={latest.facets.batch} />
+
+        <CtaBand />
       </div>
     </>
   );
