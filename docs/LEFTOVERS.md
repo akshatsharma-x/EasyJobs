@@ -5,15 +5,12 @@ Status on 2026-12-29:
 | Phase | Status |
 |---|---|
 | **W1 · Integrate everything** | Done and pushed. |
-| **W2 · End-to-end verification and data quality** | **Done (2026-12-29).** Every item below is closed; results are in [qa-report.md](qa-report.md). The one target that is short on this shared VM is Lighthouse ≥ 95 on `/` and `/jobs` (medians 92 / 92; job page 95) — see qa-report §7 for the numbers, causes and caveats. Commit `3152d5a` on branch `w2-w3-verification`. |
-| **W3 · Visual polish and wow pass** | **Done (2026-12-29).** 25/25 design-review findings fixed, signature moments and edge cases landed, before/after screenshots re-shot. Committed on branch `w2-w3-verification` on top of W2. Details below and in [design-review.md](design-review.md). |
+| **W2 · End-to-end verification and data quality** | **Done and pushed (2026-12-29/30).** Every item below is closed; results are in [qa-report.md](qa-report.md). The one target that is short on this shared VM is Lighthouse ≥ 95 on `/` and `/jobs` (medians 92 / 92; job page 95) — see qa-report §7 for the numbers, causes and caveats. Commit `3152d5a` on `main`. |
+| **W3 · Visual polish and wow pass** | **Done and pushed (2026-12-30).** 25/25 design-review findings fixed, signature moments and edge cases landed, before/after screenshots re-shot. Commit `b7872ed` on `main`, directly on top of W2. Details below and in [design-review.md](design-review.md). |
 | **W4 · Production deploy prep** | **Next — not started.** **Deploy nothing and create no accounts without asking the owner first.** |
 
-Work the phases in order: W2 → W3 → W4. W2 and W3 are in one branch/PR (`w2-w3-verification` → `main`): this
-environment had no GitHub credentials, so the branch is committed locally and the owner pushes it and opens the PR
-(`git push -u origin w2-w3-verification`, then
-https://github.com/akshatsharma-x/EasyJobs/compare/main...w2-w3-verification?expand=1). W4 goes on its own branch/PR
-after that merges (or stacks on it).
+Work the phases in order: W2 → W3 → W4. W2 and W3 were pushed directly to `main` (`5875e78` → `b7872ed`, 2026-12-30)
+because the remote had only `main` (no PR branch). W4 goes on its own branch/PR or directly on `main`, owner's choice.
 
 ## Before you start (this machine)
 
@@ -130,9 +127,8 @@ Known source-data limits stay as they are; they're documented in qa-report §2:
    LCP on throttled mobile remains the documented W2 number (qa-report §7); W3 adds no critical-path JS or fonts.
 6. **After screenshots.** Done — 32/32 in `screenshots/after/`, compared side by side with `before/`; the `/jobs` shots
    were re-taken once after the last tweak (active-filter chips always own a full row, so "Clear all" stays on that row).
-7. **Commit and push.** Committed on branch `w2-w3-verification` (W2 + W3). Push is pending an owner-run
-   `git push -u origin w2-w3-verification` (no GitHub credentials in this environment), then open the PR from the
-   branch into `main` and merge it there.
+7. **Commit and push.** Pushed directly to `main` (W2 `3152d5a` + W3 `b7872ed`, 2026-12-30). No PR branch was needed:
+   the remote only had `main`.
 
 ## W4: production deploy prep (not started)
 
