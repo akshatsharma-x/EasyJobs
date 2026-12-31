@@ -16,6 +16,44 @@ test.describe("search", () => {
     await expect(page.getByTestId("active-filters")).toContainText("Bengaluru");
   });
 
+  test("country in the what box becomes the country filter", async ({ page }) => {
+    await page.goto("/");
+    const what = page.getByTestId("search-what");
+    await what.fill("data analyst in india");
+    await what.press("Enter");
+    await expect(page).toHaveURL(/country=IN/);
+    await expect(page).toHaveURL(/q=data(\+|%20)analyst/);
+    await expect(page).not.toHaveURL(/location=/);
+    await expect(page.getByTestId("active-filters")).toContainText("India");
+    await expect(page.getByTestId("job-card").first()).toBeVisible();
+  });
+
+  test("country in the where box searches by country, not city text", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("search-where").fill("India");
+    await page.getByTestId("search-submit").click();
+    await expect(page).toHaveURL(/country=IN/);
+    await expect(page).not.toHaveURL(/location=/);
+    await expect(page.getByTestId("active-filters")).toContainText("India");
+    await expect(page.getByTestId("search-where")).toHaveValue("India");
+    await expect(page.getByTestId("job-card").first()).toBeVisible();
+  });
+
+  test("where suggestions offer countries and states for the typed prefix", async ({ page }) => {
+    await page.goto("/");
+    const where = page.getByTestId("search-where");
+    await where.fill("ind");
+    const list = page.locator("[role=listbox]:visible");
+    await expect(list.getByRole("option", { name: /^India\b/ })).toBeVisible();
+    await expect(list.getByRole("option", { name: /^Indiana\b/ })).toBeVisible();
+    await where.fill("karnat");
+    await expect(list.getByRole("option", { name: /^Karnataka\b/ })).toBeVisible();
+    await list.getByRole("option", { name: /^Karnataka\b/ }).click();
+    await page.getByTestId("search-submit").click();
+    await expect(page).toHaveURL(/state=Karnataka/);
+    await expect(page.getByTestId("job-card").first()).toBeVisible();
+  });
+
   test("smart search turns tokens into filter chips (with undo)", async ({ page }) => {
     await page.goto("/jobs");
     const what = page.getByTestId("search-what");

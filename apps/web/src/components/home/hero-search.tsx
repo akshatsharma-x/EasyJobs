@@ -35,7 +35,7 @@ export function HeroSearch(): React.JSX.Element {
     const { next, tokens } = smartSubmit(DEFAULT_SEARCH_QUERY, whatText, whereText, list);
     router.push(jobsHref(next));
     if (tokens.length > 0) {
-      const plain = { ...DEFAULT_SEARCH_QUERY, q: whatText.trim() || undefined, location: normalizeWhere(whereText) ? [normalizeWhere(whereText) as string] : undefined };
+      const plain = { ...DEFAULT_SEARCH_QUERY, q: whatText.trim() || undefined, ...(normalizeWhere(whereText) ?? {}) };
       notify.message("Smart filters applied", {
         description: tokens.map((t) => t.label).join(" · "),
         action: { label: "Undo", onClick: () => router.replace(jobsHref(plain)) },
@@ -60,9 +60,9 @@ export function HeroSearch(): React.JSX.Element {
       onSubmit={(w, l) => void submit(w, l)}
       onPickCompany={(c) => router.push(jobsHref({ company: [c.slug] }))}
       onPickSkill={(s) => router.push(jobsHref({ skills: [s] }))}
-      onPickLocation={(l) => {
-        setWhere(l);
-      }}
+      onPickLocation={(l) => setWhere(l)}
+      onPickCountry={(c) => setWhere(c.name)}
+      onPickState={(s) => setWhere(s)}
     />
   );
 }

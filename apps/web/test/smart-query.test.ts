@@ -1,6 +1,6 @@
 import { DEFAULT_SEARCH_QUERY, type SearchQuery } from "@easyjobs/contract";
 import { describe, expect, it } from "vitest";
-import { CITY_ALIASES, applySmartPatch, canonicalCity, parseSmartQuery, type SmartCompany } from "@/lib/smart-query";
+import { CITY_ALIASES, applySmartPatch, canonicalCity, canonicalCountry, parseSmartQuery, type SmartCompany } from "@/lib/smart-query";
 
 const COMPANIES: SmartCompany[] = [
   { slug: "google", name: "Google" },
@@ -125,6 +125,39 @@ describe("parseSmartQuery — locations", () => {
   });
 });
 
+describe("parseSmartQuery — countries and states", () => {
+  it("turns a country into the country filter and drops the connector", () => {
+    const r = parseSmartQuery("data analyst in india");
+    expect(r.q).toBe("data analyst");
+    expect(r.patch).toEqual({ country: ["IN"] });
+    expect(r.tokens).toEqual([{ key: "country", value: "IN", label: "India", match: "india" }]);
+  });
+
+  it.each([
+    ["software engineer usa", "US", "software engineer"],
+    ["jobs in uk", "GB", ""],
+    ["fresher in bharat", "IN", ""],
+    ["developer in united arab emirates", "AE", "developer"],
+    ["product designer england", "GB", "product designer"],
+    ["marketing manager singapore", "SG", "marketing manager"],
+  ])("%s → country %s", (text, code, q) => {
+    const r = parseSmartQuery(text);
+    expect(r.patch.country).toEqual([code]);
+    expect(r.q).toBe(q);
+  });
+
+  it("turns a state into the state filter (cities and countries win shared names)", () => {
+    expect(parseSmartQuery("data analyst in karnataka")).toMatchObject({ q: "data analyst", patch: { state: ["Karnataka"] } });
+    expect(parseSmartQuery("sde in california").patch).toEqual({ state: ["California"] });
+    expect(parseSmartQuery("intern in tamil nadu").patch).toEqual({ level: ["intern"], state: ["Tamil Nadu"] });
+    expect(parseSmartQuery("android developer in goa").patch.state).toEqual(["Goa"]);
+    // "new york" and "delhi" are cities; "singapore" is a country.
+    expect(parseSmartQuery("react developer in new york").patch).toEqual({ location: ["New York"] });
+    expect(parseSmartQuery("jobs in delhi").patch).toEqual({ location: ["Delhi"] });
+    expect(parseSmartQuery("jobs in singapore").patch).toEqual({ country: ["SG"] });
+  });
+});
+
 describe("parseSmartQuery — batches", () => {
   it.each([
     ["2026 batch", 2026],
@@ -173,6 +206,12 @@ describe("parseSmartQuery — companies", () => {
 
 describe("canonicalCity / CITY_ALIASES", () => {
   it("maps aliases to canonical names", () => {
+    expect(canonicalCountry("India")).toBe("IN");
+    expect(canonicalCountry("  USA ")).toBe("US");
+    expect(canonicalCountry("uk")).toBe("GB");
+    expect(canonicalCountry("bharat")).toBe("IN");
+    expect(canonicalCountry("de")).toBe("DE");
+    expect(canonicalCountry("Atlantis")).toBeNull();
     expect(canonicalCity("bangalore")).toBe("Bengaluru");
     expect(canonicalCity("  Gurgaon ")).toBe("Gurugram");
     expect(canonicalCity("Bengaluru, IN")).toBe("Bengaluru");

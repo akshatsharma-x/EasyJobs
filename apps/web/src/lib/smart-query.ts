@@ -3,10 +3,10 @@
  * into SearchQuery filters. Whole-word, case-insensitive, longest phrase first; never matches inside other
  * words ("internal" ≠ intern, "punekar" ≠ pune).
  */
-import { LABELS, type SearchQuery } from "@easyjobs/contract";
+import { COUNTRY_ALIASES, COUNTRY_LABELS, LABELS, STATE_NAMES, countryLabel, type SearchQuery } from "@easyjobs/contract";
 import { tagLabel } from "@/lib/labels";
 
-export type SmartKey = "level" | "type" | "mode" | "location" | "batch" | "company" | "tag";
+export type SmartKey = "level" | "type" | "mode" | "location" | "country" | "state" | "batch" | "company" | "tag";
 
 export interface SmartToken {
   /** SearchQuery key the token was mapped to */
@@ -68,6 +68,28 @@ export function canonicalCity(input: string): string | null {
   return head && head !== key ? (CITY_ALIASES[head] ?? null) : null;
 }
 
+/** Country names + unambiguous aliases ("india", "united states", "usa", "uk", "bharat") → ISO alpha-2. */
+const COUNTRY_PHRASES: Record<string, string> = {};
+for (const [code, name] of Object.entries(COUNTRY_LABELS)) COUNTRY_PHRASES[normalizePhrase(name)] = code;
+for (const [alias, code] of Object.entries(COUNTRY_ALIASES)) {
+  // Other two-letter codes collide with English words ("in", "us", "it"): only names, "uk" and 3+ letter aliases.
+  if (alias === "uk" || (alias.length >= 3 && alias !== "ind")) COUNTRY_PHRASES[normalizePhrase(alias)] = code;
+}
+
+/** Canonical ISO alpha-2 code for a country name, alias or 2-letter code ("India" → "IN", "usa" → "US", "uk" → "GB"), or null. */
+export function canonicalCountry(input: string): string | null {
+  const key = normalizePhrase(input).replace(/[.,]+$/, "");
+  const code = key.toUpperCase();
+  return COUNTRY_PHRASES[key] ?? COUNTRY_ALIASES[key] ?? (key.length === 2 && COUNTRY_LABELS[code] ? code : null);
+}
+
+/** State/province names that are not also a country or a city ("Karnataka", "California"; not Delhi / New York / Georgia). */
+const STATE_PHRASES: Record<string, string> = {};
+for (const name of STATE_NAMES) {
+  const key = normalizePhrase(name);
+  if (!CITY_ALIASES[key] && !COUNTRY_PHRASES[key]) STATE_PHRASES[key] = name;
+}
+
 /* ─────────────────────────── Rules ─────────────────────────── */
 
 interface Rule {
@@ -97,7 +119,10 @@ const STATIC_RULES: Rule[] = [
   ...phraseRules("type", "part_time", LABELS.jobType.part_time, ["part time", "parttime"]),
   ...phraseRules("tag", "off-campus", tagLabel("off-campus"), ["off campus", "offcampus"]),
   ...phraseRules("tag", "walk-in", tagLabel("walk-in"), ["walk in", "walkin", "walk ins", "walkins"]),
+  // Countries come before cities so shared names ("singapore") resolve to the country filter; cities before states.
+  ...Object.entries(COUNTRY_PHRASES).map(([country, code]): Rule => ({ words: phrase(country), key: "country", value: code, label: countryLabel(code) })),
   ...Object.entries(CITY_ALIASES).map(([alias, city]): Rule => ({ words: phrase(alias), key: "location", value: city, label: city })),
+  ...Object.entries(STATE_PHRASES).map(([state, name]): Rule => ({ words: phrase(state), key: "state", value: name, label: name })),
   ...["#year batch", "batch #year", "batch of #year", "#year passout", "#year passouts", "#year pass out", "#year pass outs", "class of #year"].map(
     (p): Rule => ({ words: p.split(" "), key: "batch", value: null, label: null }),
   ),
@@ -200,10 +225,10 @@ export function parseSmartQuery(text: string, companies: SmartCompany[] = []): S
     for (let i = m.start; i < m.start + m.length; i++) used[i] = true;
     accepted.push(m);
   }
-  // Drop a directly preceding "in" / "at" / "near" before a location.
+  // Drop a directly preceding "in" / "at" / "near" before a place (city, state or country).
   for (const m of accepted) {
     const prev = m.start - 1;
-    if (m.token.key === "location" && prev >= 0 && !used[prev] && LOCATION_CONNECTORS.has((words[prev] as Word).norm)) {
+    if ((m.token.key === "location" || m.token.key === "country" || m.token.key === "state") && prev >= 0 && !used[prev] && LOCATION_CONNECTORS.has((words[prev] as Word).norm)) {
       used[prev] = true;
       m.connector = prev;
     }
@@ -258,6 +283,12 @@ function addToPatch(patch: Partial<Pick<SearchQuery, SmartKey>>, token: SmartTok
     case "location":
       patch.location = [...(patch.location ?? []), String(token.value)];
       break;
+    case "country":
+      patch.country = [...(patch.country ?? []), String(token.value)];
+      break;
+    case "state":
+      patch.state = [...(patch.state ?? []), String(token.value)];
+      break;
     case "company":
       patch.company = [...(patch.company ?? []), String(token.value)];
       break;
@@ -284,6 +315,8 @@ export function applySmartPatch(query: SearchQuery, result: SmartParseResult): S
     type: union(query.type, patch.type),
     mode: union(query.mode, patch.mode),
     location: union(query.location, patch.location),
+    country: union(query.country, patch.country),
+    state: union(query.state, patch.state),
     batch: union(query.batch, patch.batch),
     company: union(query.company, patch.company),
     tag: union(query.tag, patch.tag),

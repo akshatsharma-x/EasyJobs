@@ -137,9 +137,11 @@ export const COUNTRY_LABELS: Record<string, string> = {
   GH: "Ghana", RW: "Rwanda", MA: "Morocco", BR: "Brazil", MX: "Mexico", AR: "Argentina", CO: "Colombia",
   CL: "Chile", PE: "Peru", UY: "Uruguay", CR: "Costa Rica", RU: "Russia",
 };
-const COUNTRY_ALIASES: Record<string, string> = {
+/** Extra country spellings → ISO alpha-2 (in addition to the English names in COUNTRY_LABELS). */
+export const COUNTRY_ALIASES: Record<string, string> = {
   bharat: "IN", ind: "IN", "republic of india": "IN", usa: "US", "united states of america": "US", america: "US",
-  uk: "GB", "great britain": "GB", britain: "GB", uae: "AE", ksa: "SA", holland: "NL", deutschland: "DE",
+  uk: "GB", "great britain": "GB", britain: "GB", england: "GB", scotland: "GB", wales: "GB", "northern ireland": "GB",
+  uae: "AE", ksa: "SA", holland: "NL", deutschland: "DE",
   espana: "ES", italia: "IT", polska: "PL", turkiye: "TR", "czech republic": "CZ", korea: "KR",
   "russian federation": "RU",
 };
@@ -158,16 +160,19 @@ export function countryLabel(value: string): string {
   return COUNTRY_LABELS[code] ?? value;
 }
 
-const STATE_NAMES = (
+export const STATE_NAMES: readonly string[] = (
   "Karnataka|Maharashtra|Tamil Nadu|Telangana|Andhra Pradesh|Kerala|Delhi|Haryana|Uttar Pradesh|West Bengal|Gujarat|Rajasthan|Madhya Pradesh|Punjab|Bihar|Jharkhand|Odisha|Assam|Chhattisgarh|Uttarakhand|Himachal Pradesh|Jammu and Kashmir|Goa|Puducherry|Chandigarh|Manipur|Meghalaya|Tripura|Mizoram|Nagaland|Sikkim|Arunachal Pradesh|Ladakh|Andaman and Nicobar Islands|Dadra and Nagar Haveli and Daman and Diu|Lakshadweep|" +
   "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|District of Columbia|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|" +
   "Ontario|British Columbia|Quebec|Alberta|Manitoba|Saskatchewan|Nova Scotia|New Brunswick|Newfoundland and Labrador|Prince Edward Island|New South Wales|Victoria|Queensland|Western Australia|South Australia|Tasmania|Australian Capital Territory|Northern Territory|England|Scotland|Wales|Northern Ireland|Sindh|Bavaria"
 ).split("|");
 const STATE_LOOKUP = new Map(STATE_NAMES.map((s) => [s.toLowerCase(), s]));
+/** Canonical state/province name for a known state ("karnataka" → "Karnataka"), or null for unknown text. */
+export function knownState(value: string): string | null {
+  return STATE_LOOKUP.get(value.trim().toLowerCase()) ?? null;
+}
 /** Canonical state/province name, case-insensitively ("karnataka" → "Karnataka"); unknown values pass through. */
 export function canonicalState(value: string): string {
-  const trimmed = value.trim();
-  return STATE_LOOKUP.get(trimmed.toLowerCase()) ?? trimmed;
+  return knownState(value) ?? value.trim();
 }
 
 /* ─────────────────────────── Core data types ─────────────────────────── */
@@ -446,6 +451,10 @@ export interface SuggestResponse {
   titles: string[];
   companies: { slug: string; name: string; logoUrl: string | null; openJobs: number }[];
   locations: string[];
+  /** Countries with open roles, matched by name, alias ("usa", "uk", "bharat") or ISO code. */
+  countries: { code: string; name: string; openJobs: number }[];
+  /** States/provinces with open roles, matched by name ("karnataka" → Karnataka). */
+  states: { name: string; openJobs: number }[];
   skills: string[];
 }
 

@@ -550,6 +550,35 @@ details > summary::-webkit-details-marker {
 }
 .hero-float:hover { animation-play-state: running, paused; }
 
+/* Hero people illustration: arrive on load, wave hi, blink and bob. End state is the static resting pose. */
+@keyframes ppl-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ppl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ppl-blink { 0%, 92%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(.1); } }
+@keyframes ppl-wave { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-15deg); } 65% { transform: rotate(11deg); } 85% { transform: rotate(-6deg); } }
+@keyframes ppl-bubble-in { from { opacity: 0; transform: scale(.4) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes ppl-bubble-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+.ppl-figure { animation: ppl-in 650ms var(--ease-out-soft) both; }
+.ppl-figure-man { animation-delay: 110ms; }
+.ppl-bob { animation: ppl-bob 4.4s ease-in-out 900ms infinite; }
+.ppl-figure-man .ppl-bob { animation-delay: 1200ms; }
+.ppl-eye { transform-box: fill-box; transform-origin: center; animation: ppl-blink 5.2s ease-in-out 1.6s infinite; }
+.ppl-wave-w, .ppl-wave-m { transform-box: view-box; animation: ppl-wave .95s ease-in-out 420ms 3 both; }
+.ppl-wave-w { transform-origin: 166px 208px; }
+.ppl-wave-m { transform-origin: 404px 210px; animation-delay: 620ms; }
+.ppl-bubble {
+  position: absolute; z-index: 2; display: inline-block; padding: .28em .7em .32em; border: 2.5px solid #14213d;
+  border-radius: 999px; background: #fff; color: #14213d; font-weight: 800; line-height: 1; box-shadow: 3px 5px 0 rgba(15, 23, 42, .14);
+  animation: ppl-bubble-in 550ms var(--ease-spring) var(--in, 420ms) both, ppl-bubble-float 4s ease-in-out calc(var(--in, 420ms) + 700ms) infinite;
+}
+.ppl-bubble::after {
+  content: ""; position: absolute; bottom: -8px; width: 13px; height: 13px; background: #fff;
+  border-right: 2.5px solid #14213d; border-bottom: 2.5px solid #14213d; border-bottom-right-radius: 4px; transform: rotate(45deg);
+}
+.ppl-bubble-w { left: 7%; top: 4%; font-size: clamp(1.05rem, 2.9vw, 1.6rem); border-bottom-left-radius: 10px; }
+.ppl-bubble-w::after { left: 16%; }
+.ppl-bubble-m { right: 1.5%; top: 3%; font-size: clamp(.95rem, 2.5vw, 1.4rem); border-bottom-right-radius: 10px; }
+.ppl-bubble-m::after { right: 16%; transform: rotate(-45deg); border-radius: 0 0 0 4px; border-right: none; border-left: 2.5px solid #14213d; }
+
 /* Dotted overlay for the cobalt CTA panel. */
 .cta-dots {
   background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.35) 1px, transparent 0);
@@ -592,5 +621,8 @@ details > summary::-webkit-details-marker {
   .marquee-track {
     animation: none !important;
     transform: none !important;
+  }
+  .ppl-figure, .ppl-bob, .ppl-eye, .ppl-wave-w, .ppl-wave-m, .ppl-bubble, .hero-float {
+    animation: none !important;
   }
 }

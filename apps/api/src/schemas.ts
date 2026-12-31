@@ -130,6 +130,8 @@ export const suggestResponseSchema: z.ZodType<SuggestResponse> = z.strictObject(
   titles: z.array(z.string()).max(8),
   companies: z.array(z.strictObject({ slug: z.string(), name: z.string(), logoUrl: nullableStr, openJobs: z.number().int() })).max(8),
   locations: z.array(z.string()).max(8),
+  countries: z.array(z.strictObject({ code: z.string(), name: z.string(), openJobs: z.number().int() })).max(8),
+  states: z.array(z.strictObject({ name: z.string(), openJobs: z.number().int() })).max(8),
   skills: z.array(z.string()).max(8),
 });
 

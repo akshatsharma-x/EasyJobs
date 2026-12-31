@@ -333,6 +333,11 @@ describe("suggest, stats, companies, similar, detail", () => {
     expect((await repo.suggest("amazn")).companies[0]?.slug).toBe("amazon");
     const empty = await repo.suggest("");
     expect(empty.companies.length).toBe(8);
+    for (const list of [empty.countries, empty.states]) expect(list.length).toBeLessThanOrEqual(8);
+    expect(empty.countries.map((c) => c.code)).toContain("IN");
+    expect(empty.states.map((s) => s.name)).toContain("Karnataka");
+    expect((await repo.suggest("bharat")).countries[0]).toMatchObject({ code: "IN", name: "India" });
+    expect((await repo.suggest("karnat")).states.map((s) => s.name)).toContain("Karnataka");
   });
 
   it("stats match the data", async () => {

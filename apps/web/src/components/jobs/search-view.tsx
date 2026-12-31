@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SlidersHorizontal, TriangleAlert, Keyboard } from "lucide-react";
 import { notify } from "@/lib/notify";
-import { jobPath, type JobListItem, type SearchQuery } from "@easyjobs/contract";
+import { countryLabel, jobPath, type JobListItem, type SearchQuery } from "@easyjobs/contract";
 import { api } from "@/lib/api";
 import { smartSubmit } from "@/lib/smart-submit";
 import { jobOptions, jobsInfiniteOptions, searchKey } from "@/lib/query-keys";
@@ -47,6 +47,10 @@ export interface SearchViewProps {
 
 const AUTO_PAGES = 3;
 const RESULTS_ID = "search-results";
+
+/** Text shown in the "where" box for the active place filters (city → country → state). */
+const placeLabel = (q: SearchQuery): string =>
+  (q.location ?? []).join(", ") || (q.country ?? []).map(countryLabel).join(", ") || (q.state ?? []).join(", ");
 
 /** Layout effect on the client, effect on the server (no SSR warning). */
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -261,7 +265,8 @@ export function SearchView({
 
   /* ── Search box ── */
   const [what, setWhat] = useState(query.q ?? "");
-  const [where, setWhere] = useState((query.location ?? []).join(", "));
+  const whereText = placeLabel(query);
+  const [where, setWhere] = useState(whereText);
   const [whereDirty, setWhereDirty] = useState(false);
   const lastQ = useRef(query.q ?? "");
   useEffect(() => {
@@ -272,9 +277,9 @@ export function SearchView({
     }
   }, [query.q]);
   useEffect(() => {
-    setWhere((query.location ?? []).join(", "));
+    setWhere(whereText);
     setWhereDirty(false);
-  }, [query.location]);
+  }, [whereText]);
 
   // Live text search: 250 ms debounce, replace history (Enter pushes). Submitting cancels the pending timer
   // and suppresses the debounce, so a slow render can never let the raw text overwrite the smart filters.
@@ -370,7 +375,17 @@ export function SearchView({
               onPickLocation={(l) => {
                 setWhere(l);
                 setWhereDirty(false);
-                setQuery({ location: [l] });
+                setQuery({ location: [l], country: null, state: null });
+              }}
+              onPickCountry={(c) => {
+                setWhere(c.name);
+                setWhereDirty(false);
+                setQuery({ location: null, state: null, country: [c.code] });
+              }}
+              onPickState={(s) => {
+                setWhere(s);
+                setWhereDirty(false);
+                setQuery({ location: null, country: null, state: [s] });
               }}
             />
             <MobileFilters count={filterCount} total={first?.total} panelProps={panelProps} />

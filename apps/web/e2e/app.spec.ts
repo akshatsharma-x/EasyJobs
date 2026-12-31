@@ -29,6 +29,29 @@ test.describe("app chrome", () => {
     await expect(page.locator("html")).toHaveClass(/dark/);
   });
 
+  test("⌘K palette: suggestions for the typed text and Enter searches exactly that text", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("ControlOrMeta+k");
+    const palette = page.getByTestId("command-palette");
+    const input = palette.getByRole("combobox");
+    await expect(palette).toBeVisible();
+    await input.fill("india");
+    await expect(palette.getByRole("option", { name: /Search jobs for “india”/ })).toBeVisible();
+    await expect(palette.getByRole("option", { name: /^India\s+[\d.,]+\s+open$/ })).toBeVisible();
+    await expect(palette.getByRole("option", { name: /Search jobs for “india”/ })).toHaveAttribute("data-selected", "true");
+    await input.press("Enter");
+    await expect(page).toHaveURL(/country=IN/);
+
+    // An unmatched query must never fall through to an unrelated preset/page.
+    await page.keyboard.press("ControlOrMeta+k");
+    await palette.getByRole("combobox").fill("zoho");
+    await palette.getByRole("combobox").press("Enter");
+    await page.waitForURL(
+      (u) => u.pathname === "/jobs" && (u.searchParams.get("q") === "zoho" || u.searchParams.get("company") === "zoho"),
+      { timeout: 20_000 },
+    );
+  });
+
   test("“/” focuses search", async ({ page }) => {
     await page.goto("/jobs");
     await page.locator("body").click({ position: { x: 5, y: 300 } });

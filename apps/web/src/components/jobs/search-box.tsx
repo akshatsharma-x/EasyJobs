@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { SuggestResponse } from "@easyjobs/contract";
-import { Briefcase, Clock, Globe, MapPin, Search, Sparkles } from "lucide-react";
+import { Briefcase, Clock, Flag, Globe, MapPin, Search, Sparkles } from "lucide-react";
 import { CompanyLogo } from "@/components/company/company-logo";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
@@ -196,6 +196,8 @@ export interface SearchBoxProps {
   onPickCompany: (company: { slug: string; name: string }) => void;
   onPickSkill: (skill: string) => void;
   onPickLocation: (location: string) => void;
+  onPickCountry: (country: { code: string; name: string }) => void;
+  onPickState: (state: string) => void;
   primary?: boolean;
   className?: string;
   trailing?: ReactNode;
@@ -211,71 +213,125 @@ export function SearchBox({
   onPickCompany,
   onPickSkill,
   onPickLocation,
+  onPickCountry,
+  onPickState,
   primary = false,
   className,
   trailing,
 }: SearchBoxProps): React.JSX.Element {
   const [focus, setFocus] = useState<"what" | "where" | null>(null);
-  const term = useDebouncedValue(focus === "where" ? where : what, 120);
+  const rawTerm = (focus === "where" ? where : focus === "what" ? what : "").trim();
+  const term = useDebouncedValue(rawTerm, 120);
   // Suggestions are fetched with a plain abortable request instead of React Query: the hero search box is the
   // only consumer on the home page, so this keeps the query client (and its chunk) off that route entirely.
-  const [suggest, setSuggest] = useState<SuggestResponse | undefined>(undefined);
+  // Each response is tagged with the box + term it was fetched for, so a slow response or the other box's list
+  // can never surface options for text the user has already changed.
+  const [suggest, setSuggest] = useState<{ field: "what" | "where"; term: string; data: SuggestResponse } | null>(null);
   useEffect(() => {
     if (focus === null) return;
+    const field = focus;
     const ctrl = new AbortController();
     api
-      .suggest(term.trim(), { signal: ctrl.signal })
-      .then((res) => {
-        if (!ctrl.signal.aborted) setSuggest(res);
+      .suggest(term, { signal: ctrl.signal })
+      .then((data) => {
+        if (!ctrl.signal.aborted) setSuggest({ field, term, data });
       })
       .catch(() => {
         /* aborted or offline: keep the previous suggestions */
       });
     return () => ctrl.abort();
   }, [focus, term]);
+  // Only show data fetched for the exact text in the box — never a slower/stale response for an earlier prefix.
+  const fresh = focus !== null && suggest && suggest.field === focus && rawTerm === suggest.term ? suggest.data : undefined;
 
   const whatOptions = useMemo<ComboOption[]>(() => {
     const options: ComboOption[] = [];
     const text = what.trim();
-    if (!suggest) return options;
-    for (const c of suggest.companies.slice(0, text ? 4 : 5)) {
-      options.push({
-        id: `c-${c.slug}`,
-        group: "Companies",
-        label: c.name,
-        hint: `${formatCount(c.openJobs)} open`,
-        icon: <CompanyLogo company={{ name: c.name, domain: null, logoUrl: c.logoUrl }} size={20} />,
-        onPick: () => onPickCompany(c),
-      });
+    const roleOptions = (titles: string[], popular: boolean): void => {
+      for (const t of titles)
+        options.push({
+          id: `t-${t}`,
+          group: popular ? "Popular searches" : "Roles",
+          label: t,
+          icon: popular ? <Clock className="size-4" /> : <Briefcase className="size-4" />,
+          onPick: () => {
+            onWhatChange(t);
+            onSubmit(t, where);
+          },
+        });
+    };
+    if (fresh) {
+      for (const c of fresh.companies.slice(0, text ? 4 : 5)) {
+        options.push({
+          id: `c-${c.slug}`,
+          group: "Companies",
+          label: c.name,
+          hint: `${formatCount(c.openJobs)} open`,
+          icon: <CompanyLogo company={{ name: c.name, domain: null, logoUrl: c.logoUrl }} size={20} />,
+          onPick: () => onPickCompany(c),
+        });
+      }
+      roleOptions(text ? fresh.titles.slice(0, 5) : POPULAR_ROLES, !text);
+      if (text)
+        for (const s of fresh.skills.slice(0, 3))
+          options.push({ id: `s-${s}`, group: "Skills", label: s, icon: <Sparkles className="size-4" />, onPick: () => onPickSkill(s) });
+    } else if (!text) {
+      roleOptions(POPULAR_ROLES, true);
     }
-    const titles = text ? suggest.titles.slice(0, 5) : POPULAR_ROLES;
-    for (const t of titles)
+    // Always offer the exact typed search, so Enter (or the last row) searches precisely what was typed.
+    if (text)
       options.push({
-        id: `t-${t}`,
-        group: text ? "Roles" : "Popular searches",
-        label: t,
-        icon: text ? <Briefcase className="size-4" /> : <Clock className="size-4" />,
+        id: "q",
+        group: "Search",
+        label: `Search jobs for “${text}”`,
+        icon: <Search className="size-4" />,
         onPick: () => {
-          onWhatChange(t);
-          onSubmit(t, where);
+          onWhatChange(text);
+          onSubmit(text, where);
         },
       });
-    if (text)
-      for (const s of suggest.skills.slice(0, 3))
-        options.push({ id: `s-${s}`, group: "Skills", label: s, icon: <Sparkles className="size-4" />, onPick: () => onPickSkill(s) });
     return options;
-  }, [suggest, what, where, onPickCompany, onPickSkill, onSubmit, onWhatChange]);
+  }, [fresh, what, where, onPickCompany, onPickSkill, onSubmit, onWhatChange]);
 
   const whereOptions = useMemo<ComboOption[]>(() => {
     const text = where.trim().toLowerCase();
-    const places = text ? (suggest?.locations ?? []).filter((l) => l.toLowerCase() !== "remote") : POPULAR_PLACES;
     const options: ComboOption[] = [];
-    if (!text || "remote".startsWith(text) || "wfh".startsWith(text))
+    if (!text || "remote".startsWith(text) || "wfh".startsWith(text) || "work from home".startsWith(text))
       options.push({ id: "remote", group: "Work mode", label: "Remote", icon: <Globe className="size-4" />, onPick: () => onPickLocation("Remote") });
-    for (const p of places.slice(0, 7))
+    for (const c of (fresh?.countries ?? []).slice(0, text ? 3 : 2))
+      options.push({
+        id: `k-${c.code}`,
+        group: "Countries",
+        label: c.name,
+        hint: `${formatCount(c.openJobs)} open`,
+        icon: <Flag className="size-4" />,
+        onPick: () => onPickCountry({ code: c.code, name: c.name }),
+      });
+    // An exact country name/code ("india", "in") shows only that country, not lookalike states/cities (Indiana, Indianapolis).
+    const countryExact = Boolean(fresh?.countries.some((c) => c.name.toLowerCase() === text || c.code.toLowerCase() === text));
+    const cityNames = new Set((fresh?.locations ?? []).map((l) => l.toLowerCase()));
+    for (const s of text && !countryExact ? (fresh?.states ?? []).filter((x) => !cityNames.has(x.name.toLowerCase())).slice(0, 3) : [])
+      options.push({
+        id: `st-${s.name}`,
+        group: "States",
+        label: s.name,
+        hint: `${formatCount(s.openJobs)} open`,
+        icon: <MapPin className="size-4" />,
+        onPick: () => onPickState(s.name),
+      });
+    const places = text ? (countryExact ? [] : (fresh?.locations ?? []).filter((l) => l.toLowerCase() !== "remote")) : POPULAR_PLACES;
+    for (const p of places.slice(0, text ? 6 : 7))
       options.push({ id: `l-${p}`, group: "Cities", label: p, icon: <MapPin className="size-4" />, onPick: () => onPickLocation(p) });
+    if (text)
+      options.push({
+        id: "q",
+        group: "Search",
+        label: `Search “${where.trim()}”`,
+        icon: <Search className="size-4" />,
+        onPick: () => onSubmit(what, where),
+      });
     return options;
-  }, [suggest, where, onPickLocation]);
+  }, [fresh, what, where, onPickLocation, onPickCountry, onPickState, onSubmit]);
 
   const hero = variant === "hero";
   return (
@@ -315,7 +371,7 @@ export function SearchBox({
         onChange={onWhereChange}
         onEnter={(v) => onSubmit(what, v)}
         options={focus === "where" ? whereOptions : []}
-        placeholder="City or remote"
+        placeholder="City or country"
         label="Where"
         icon={<MapPin className={hero ? "size-[18px]" : "size-4"} />}
         className={cn("h-full flex-1", hero ? "hidden sm:block" : "hidden md:block")}

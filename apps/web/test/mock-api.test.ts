@@ -309,10 +309,23 @@ describe("suggest, stats, companies", () => {
     expect(analyst.titles.every((t) => t.toLowerCase().includes("analyst"))).toBe(true);
     expect((await api.suggest("react")).skills).toContain("React");
     const empty = await api.suggest("");
-    for (const list of [empty.titles, empty.companies, empty.locations, empty.skills]) {
+    for (const list of [empty.titles, empty.companies, empty.locations, empty.countries, empty.states, empty.skills]) {
       expect(list.length).toBeGreaterThan(0);
       expect(list.length).toBeLessThanOrEqual(8);
     }
+  });
+
+  it("suggests countries by name, alias or code and states by name", async () => {
+    for (const q of ["india", "ind", "bharat", "in"]) {
+      const res = await api.suggest(q);
+      expect(res.countries[0]).toMatchObject({ code: "IN", name: "India" });
+      expect(res.countries[0]?.openJobs).toBeGreaterThan(0);
+    }
+    expect((await api.suggest("usa")).countries.map((c) => c.code)).toContain("US");
+    expect((await api.suggest("uk")).countries.map((c) => c.code)).toContain("GB");
+    expect((await api.suggest("karnataka")).states[0]?.name).toBe("Karnataka");
+    expect((await api.suggest("karnat")).states.map((s) => s.name)).toContain("Karnataka");
+    expect((await api.suggest("california")).states.map((s) => s.name)).toContain("California");
   });
 
   it("reports stats consistent with search", async () => {

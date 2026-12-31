@@ -8,6 +8,7 @@
  * skill. Tokens shorter than 2 characters are ignored unless they contain "+" or "#" ("c++", "c#").
  */
 import {
+  COUNTRY_ALIASES,
   DEFAULT_SEARCH_QUERY,
   EXPERIENCE_LEVELS,
   JOB_TYPES,
@@ -526,11 +527,15 @@ function runSuggest(snap: Snapshot, raw: string): SuggestResponse {
   const q = raw.trim().toLowerCase().replace(/\s+/g, " ");
   const titles = new Map<string, number>();
   const cities = new Map<string, number>();
+  const countryCounts = new Map<string, number>();
+  const stateCounts = new Map<string, number>();
   const skills = new Map<string, number>();
   for (const job of snap.jobs) {
     if (!job.open) continue;
     titles.set(job.item.title, (titles.get(job.item.title) ?? 0) + 1);
     for (const c of facetValues(job, "location")) cities.set(c, (cities.get(c) ?? 0) + 1);
+    for (const c of facetValues(job, "country")) countryCounts.set(c, (countryCounts.get(c) ?? 0) + 1);
+    for (const s of facetValues(job, "state")) stateCounts.set(s, (stateCounts.get(s) ?? 0) + 1);
     for (const s of job.item.skills) skills.set(s, (skills.get(s) ?? 0) + 1);
   }
   const counts = openCountsByCompany(snap);
@@ -565,10 +570,37 @@ function runSuggest(snap: Snapshot, raw: string): SuggestResponse {
     .slice(0, 8)
     .map((e) => e.label);
 
+  const countryAliasHits = new Set(
+    q === "" ? [] : Object.entries(COUNTRY_ALIASES).filter(([alias]) => alias.startsWith(q)).map(([, code]) => code),
+  );
+  const wantedCountry = q ? countryCode(q) : "";
+  const countryHit = (code: string): boolean => {
+    const name = countryLabel(code).toLowerCase();
+    return name.includes(q) || code.toLowerCase() === q || countryAliasHits.has(code) || code === wantedCountry;
+  };
+  const countries = [...countryCounts.entries()]
+    .map(([code, count]) => ({ code, name: countryLabel(code), count }))
+    .filter((e) => q === "" || countryHit(e.code))
+    .sort((a, b) => {
+      if (q !== "") {
+        const as = a.name.toLowerCase().startsWith(q) || a.code === wantedCountry || countryAliasHits.has(a.code) ? 0 : 1;
+        const bs = b.name.toLowerCase().startsWith(q) || b.code === wantedCountry || countryAliasHits.has(b.code) ? 0 : 1;
+        if (as !== bs) return as - bs;
+      }
+      return b.count - a.count || a.name.localeCompare(b.name);
+    })
+    .slice(0, 8)
+    .map((e) => ({ code: e.code, name: e.name, openJobs: e.count }));
+  const states = rank([...stateCounts.entries()].map(([label, count]) => ({ label, count })), q)
+    .slice(0, 8)
+    .map((e) => ({ name: e.label, openJobs: e.count }));
+
   return {
     titles: rank([...titles.entries()].map(([label, count]) => ({ label, count })), q).slice(0, 8).map((e) => e.label),
     companies,
     locations,
+    countries,
+    states,
     skills: rank([...skills.entries()].map(([label, count]) => ({ label, count })), q).slice(0, 8).map((e) => e.label),
   };
 }
