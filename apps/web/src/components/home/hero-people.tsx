@@ -4,9 +4,10 @@ import { LiveDot } from "@/components/live-dot";
 import { formatLocations } from "@/lib/format";
 
 /**
- * Hero visual: an illustrated professional woman (cream blazer, laptop) and man (navy suit, coffee) waving hello.
- * Pure CSS motion: they rise in on arrival, wave, blink and bob, while "Hi!" bubbles pop in; the floating
- * "just posted" role comes from the live feed. Decorative; reduced-motion shows the static resting pose.
+ * Hero visual: an illustrated professional woman (ivory blazer, laptop) and man (navy suit, amber tie, coffee)
+ * waving hello. Pure CSS motion: they rise in on arrival, wave, blink and bob, the "Hi!" bubbles pop in and
+ * sparkles twinkle, while the floating "just posted" role comes from the live feed.
+ * Decorative (figcaption); reduced-motion shows the static resting pose.
  */
 export function HeroPeople({ job }: { job?: JobListItem }): React.JSX.Element {
   return (
@@ -26,70 +27,128 @@ export function HeroPeople({ job }: { job?: JobListItem }): React.JSX.Element {
 
       <svg viewBox="0 0 560 480" aria-hidden="true" className="relative block h-full w-full">
         <defs>
-          <linearGradient id="ppl-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e9efff" /><stop offset=".55" stopColor="#e6f1ff" /><stop offset="1" stopColor="#f1eaff" /></linearGradient>
-          <linearGradient id="ppl-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2b4477" /><stop offset="1" stopColor="#213763" /></linearGradient>
+          <linearGradient id="ppl-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#e9efff" />
+            <stop offset=".55" stopColor="#e6f1ff" />
+            <stop offset="1" stopColor="#f1eaff" />
+          </linearGradient>
+          <linearGradient id="ppl-suit" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#32508c" />
+            <stop offset="1" stopColor="#1f345f" />
+          </linearGradient>
+          <linearGradient id="ppl-lid" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#30456d" />
+            <stop offset="1" stopColor="#1f2c45" />
+          </linearGradient>
         </defs>
 
         {/* Backdrop card + soft accents */}
-        <rect x="58" y="20" width="444" height="440" rx="46" fill="url(#ppl-bg)" />
-        <rect x="58.75" y="20.75" width="442.5" height="438.5" rx="45.25" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity=".7" />
-        <g fill="#2b5cff" opacity=".1">
-          <circle cx="104" cy="74" r="5" /><circle cx="128" cy="74" r="5" /><circle cx="104" cy="98" r="5" /><circle cx="128" cy="98" r="5" />
-          <circle cx="462" cy="330" r="5" /><circle cx="486" cy="330" r="5" /><circle cx="462" cy="354" r="5" /><circle cx="486" cy="354" r="5" />
+        <rect x="50" y="20" width="460" height="436" rx="50" fill="url(#ppl-bg)" />
+        <rect x="50.75" y="20.75" width="458.5" height="434.5" rx="49.25" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity=".8" />
+        <circle cx="280" cy="268" r="166" fill="#ffffff" opacity=".28" />
+        <circle cx="444" cy="112" r="52" fill="#ffffff" opacity=".55" />
+        <circle cx="88" cy="332" r="28" fill="#ffffff" opacity=".6" />
+        <g fill="#2b5cff" opacity=".14">
+          <circle cx="464" cy="352" r="4" /><circle cx="482" cy="352" r="4" />
+          <circle cx="464" cy="370" r="4" /><circle cx="482" cy="370" r="4" />
+          <circle cx="72" cy="252" r="4" /><circle cx="90" cy="252" r="4" />
+          <circle cx="72" cy="270" r="4" /><circle cx="90" cy="270" r="4" />
         </g>
-        <circle cx="452" cy="104" r="46" fill="#ffffff" opacity=".55" />
-        <circle cx="96" cy="330" r="26" fill="#ffffff" opacity=".6" />
+        <g className="ppl-spark ppl-spark-1" fill="#f5a524" opacity=".9">
+          <path d="M 286 46 C 287 53 288 54 295 55 C 288 56 287 57 286 64 C 285 57 284 56 277 55 C 284 54 285 53 286 46 Z" />
+        </g>
+        <g className="ppl-spark ppl-spark-2" fill="#2b5cff" opacity=".5">
+          <path d="M 304 82 C 304.6 86 305.4 86.8 309.4 87.4 C 305.4 88 304.6 88.8 304 92.8 C 303.4 88.8 302.6 88 298.6 87.4 C 302.6 86.8 303.4 86 304 82 Z" />
+        </g>
+        <g className="ppl-spark ppl-spark-3" fill="#2b5cff" opacity=".45">
+          <path d="M 76 380 C 76.8 385 77.8 386 82.8 386.8 C 77.8 387.6 76.8 388.6 76 393.6 C 75.2 388.6 74.2 387.6 69.2 386.8 C 74.2 386 75.2 385 76 380 Z" />
+        </g>
+        <g className="ppl-spark ppl-spark-4" fill="#f5a524" opacity=".8">
+          <path d="M 488 290 C 488.6 294 489.4 294.8 493.4 295.4 C 489.4 296 488.6 296.8 488 300.8 C 487.4 296.8 486.6 296 482.6 295.4 C 486.6 294.8 487.4 294 488 290 Z" />
+        </g>
 
         {/* Ground shadows */}
-        <ellipse cx="206" cy="436" rx="66" ry="9" fill="#14213d" opacity=".1" />
-        <ellipse cx="362" cy="436" rx="68" ry="9" fill="#14213d" opacity=".1" />
+        <ellipse cx="280" cy="438" rx="190" ry="12" fill="#14213d" opacity=".07" />
+        <ellipse cx="190" cy="436" rx="58" ry="7" fill="#14213d" opacity=".1" />
+        <ellipse cx="368" cy="438" rx="58" ry="7" fill="#14213d" opacity=".1" />
 
         {/* ══════════ Woman (left) ══════════ */}
         <g className="ppl-figure">
           <g className="ppl-bob">
-            <ellipse cx="176" cy="429" rx="26" ry="10" fill="#b4764a" />
-            <ellipse cx="240" cy="429" rx="26" ry="10" fill="#b4764a" />
-            <path d="M 168 298 C 165 338 161 384 155 420 L 197 420 C 199 388 202 344 206 304 Z" fill="#1f2a44" />
-            <path d="M 206 304 C 210 344 214 388 216 420 L 258 420 C 251 384 247 338 245 298 Z" fill="#243150" />
-            {/* inner arm holding the laptop */}
-            <path d="M 246 212 C 262 230 272 250 270 268 C 268 284 258 296 244 302" fill="none" stroke="#efe8dc" strokeWidth="26" strokeLinecap="round" />
-            <g transform="rotate(-4 214 318)">
-              <rect x="150" y="282" width="126" height="82" rx="9" fill="#2b3a55" />
-              <rect x="157" y="289" width="112" height="68" rx="5" fill="#3a4d70" />
-              <circle cx="213" cy="323" r="7" fill="#7dd3fc" opacity=".85" />
-              <rect x="146" y="360" width="134" height="7" rx="3.5" fill="#1f2c44" />
-            </g>
-            <circle cx="254" cy="306" r="12.5" fill="#efbe97" />
-            {/* blazer + cobalt top */}
-            <path d="M 164 208 C 168 192 184 185 206 185 C 228 185 244 192 248 208 L 256 300 C 257 307 251 312 244 312 L 168 312 C 161 312 156 307 157 300 Z" fill="#f6f0e6" />
-            <path d="M 246 212 C 250 240 253 272 252 300 L 244 312 L 230 312 C 238 286 240 244 236 204 Z" fill="#e7dfd2" />
-            <path d="M 192 186 L 220 186 L 214 264 L 206 280 L 198 264 Z" fill="#3b63f6" />
-            <path d="M 194 160 H 218 V 188 C 214 194 198 194 194 188 Z" fill="#eab68d" />
-            <circle cx="206" cy="200" r="3" fill="#f5c451" />
-            <path d="M 190 186 L 206 188 L 206 284 L 194 264 L 176 212 Z" fill="#fffdf8" />
-            <path d="M 222 186 L 206 188 L 206 284 L 218 264 L 236 212 Z" fill="#efe8dc" />
-            <circle cx="206" cy="286" r="4" fill="#d8cdbb" />
+            {/* shoes */}
+            <path d="M 150 421 C 152 413 164 411 178 413 L 190 415 C 194 420 192 429 180 431 L 158 431 C 151 430 148 426 150 421 Z" fill="#b4764a" />
+            <path d="M 151 426 L 190 423" fill="none" stroke="#965c36" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+            <path d="M 196 421 C 198 413 210 411 224 413 L 236 415 C 240 420 238 429 226 431 L 204 431 C 197 430 194 426 196 421 Z" fill="#b4764a" />
+            <path d="M 197 426 L 236 423" fill="none" stroke="#965c36" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+            {/* trousers */}
+            <path d="M 160 310 C 157 348 155 388 156 417 L 190 417 C 191 386 193 348 195 314 Z" fill="#1f2a44" />
+            <path d="M 195 314 C 197 348 199 386 200 417 L 234 417 C 235 388 233 348 228 310 Z" fill="#243150" />
+            <path d="M 165 318 C 163 350 161 384 161 410" fill="none" stroke="#2e3d61" strokeWidth="2" strokeLinecap="round" opacity=".6" />
+            <path d="M 222 318 C 224 350 226 384 224 410" fill="none" stroke="#31416a" strokeWidth="2" strokeLinecap="round" opacity=".5" />
+            {/* blazer + cobalt blouse */}
+            <path d="M 156 216 C 160 199 175 191 192 191 C 209 191 224 199 228 216 L 236 304 C 237 311 231 316 224 316 L 160 316 C 153 316 147 311 148 304 Z" fill="#f7f1e6" />
+            <path d="M 224 214 C 228 244 231 276 232 302 C 232 308 228 312 222 314 L 206 316 C 216 288 220 248 214 198 Z" fill="#eae1d1" />
+            <path d="M 174 194 L 210 194 L 192 276 Z" fill="#3559e6" />
+            <path d="M 192 276 L 210 194 L 201 194 Z" fill="#2a49c8" opacity=".5" />
+            {/* neck */}
+            <path d="M 180 160 H 204 V 196 C 200 202 184 202 180 196 Z" fill="#eab68d" />
+            <path d="M 180 170 C 186 177 198 177 204 170 V 179 C 198 186 186 186 180 179 Z" fill="#d99f78" opacity=".8" />
+            {/* lapels + pendant */}
+            <path d="M 176 192 L 185 196 L 192 272 L 180 250 L 162 214 Z" fill="#fffdf8" />
+            <path d="M 208 192 L 199 196 L 192 272 L 204 250 L 222 214 Z" fill="#ece3d4" />
+            <circle cx="192" cy="207" r="3.2" fill="#f0b93a" />
             {/* head */}
-            <path d="M 158 142 C 150 94 174 66 208 66 C 244 66 264 94 256 144 C 256 162 250 176 240 184 L 236 150 L 176 150 L 170 184 C 162 176 158 160 158 142 Z" fill="#2e2320" />
-            <ellipse cx="206" cy="130" rx="36" ry="39" fill="#f2c49d" />
-            <circle cx="170" cy="136" r="7" fill="#eab68d" />
-            <path d="M 170 122 C 172 92 190 76 212 76 C 234 78 250 94 250 118 C 240 100 224 94 204 98 C 188 102 178 112 170 122 Z" fill="#2e2320" />
-            <path d="M 186 88 C 200 80 220 80 236 90" fill="none" stroke="#4a3831" strokeWidth="3" strokeLinecap="round" opacity=".8" />
-            <path d="M 185 120 Q 193 115 201 119 M 213 119 Q 221 115 229 120" fill="none" stroke="#4a352c" strokeWidth="3" strokeLinecap="round" />
-            <g className="ppl-eye"><ellipse cx="193" cy="131" rx="3.7" ry="4.8" fill="#2a1c18" /></g>
-            <g className="ppl-eye"><ellipse cx="221" cy="131" rx="3.7" ry="4.8" fill="#2a1c18" /></g>
-            <path d="M 207 137 q 2 3 0 5" fill="none" stroke="#d69a76" strokeWidth="2.5" strokeLinecap="round" />
-            <path d="M 196 149 Q 207 159 218 149" fill="none" stroke="#8a4b3a" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="182" cy="144" r="6.5" fill="#f39d8a" opacity=".4" />
-            <circle cx="230" cy="144" r="6.5" fill="#f39d8a" opacity=".4" />
-            <circle cx="171" cy="150" r="3.2" fill="#f5c451" />
-            <circle cx="241" cy="150" r="3.2" fill="#f5c451" />
-            {/* waving arm (viewer left) */}
+            <g transform="translate(0 -10)">
+              <path d="M 150 152 C 142 98 166 72 196 72 C 230 72 252 98 244 154 C 244 172 238 188 226 198 L 222 160 L 164 160 L 160 198 C 150 186 148 170 150 152 Z" fill="#2c201c" />
+              <circle cx="158" cy="150" r="7" fill="#eab68d" />
+              <circle cx="226" cy="150" r="7" fill="#eab68d" />
+              <ellipse cx="192" cy="146" rx="33" ry="37" fill="#f4c7a1" />
+              <circle cx="158" cy="160" r="3.2" fill="none" stroke="#f0b93a" strokeWidth="2.2" />
+              <circle cx="226" cy="160" r="3.2" fill="none" stroke="#f0b93a" strokeWidth="2.2" />
+              <path d="M 160 140 C 158 102 178 84 204 84 C 228 86 244 102 244 128 C 234 110 214 104 194 110 C 178 115 168 126 160 140 Z" fill="#2c201c" />
+              <path d="M 178 98 C 194 89 216 90 232 102" fill="none" stroke="#49352d" strokeWidth="2.6" strokeLinecap="round" opacity=".85" />
+              <path d="M 172 131 Q 179 127 186 130 M 198 130 Q 205 127 212 131" fill="none" stroke="#3a2a24" strokeWidth="2.8" strokeLinecap="round" />
+              <g className="ppl-eye">
+                <ellipse cx="179" cy="142" rx="3.4" ry="4.5" fill="#241815" />
+                <circle cx="180.2" cy="140.6" r="1.1" fill="#ffffff" opacity=".9" />
+              </g>
+              <g className="ppl-eye">
+                <ellipse cx="205" cy="142" rx="3.4" ry="4.5" fill="#241815" />
+                <circle cx="206.2" cy="140.6" r="1.1" fill="#ffffff" opacity=".9" />
+              </g>
+              <path d="M 193 148 q 2 4 -1 6" fill="none" stroke="#d69a76" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M 181 160 Q 192 170 203 160" fill="none" stroke="#8a4b3a" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="168" cy="157" r="6" fill="#f39d8a" opacity=".35" />
+              <circle cx="216" cy="157" r="6" fill="#f39d8a" opacity=".35" />
+            </g>
+            {/* inner arm + laptop */}
+            <path d="M 226 222 C 242 234 252 252 250 274 C 249 288 244 300 236 308" fill="none" stroke="#f2ecdf" strokeWidth="24" strokeLinecap="round" />
+            <g transform="rotate(-4 192 312)">
+              <rect x="146" y="278" width="104" height="72" rx="9" fill="url(#ppl-lid)" />
+              <rect x="146" y="278" width="104" height="72" rx="9" fill="none" stroke="#18233a" strokeWidth="1.5" opacity=".5" />
+              <path d="M 156 284 L 182 284 L 156 320 Z" fill="#ffffff" opacity=".06" />
+              <circle cx="222" cy="330" r="7.5" fill="#f0b93a" />
+              <circle cx="170" cy="334" r="5.5" fill="#3b63f6" />
+              <rect x="136" y="348" width="124" height="8" rx="4" fill="#18233a" />
+              <rect x="170" y="350" width="56" height="3" rx="1.5" fill="#2c3a55" />
+            </g>
+            <g transform="rotate(10 241 306)">
+              <rect x="228" y="296" width="28" height="13" rx="6.5" fill="#e7ddcb" />
+            </g>
+            <circle cx="240" cy="311" r="11.5" fill="#f4c7a1" />
+            <ellipse cx="233" cy="304" rx="6" ry="4.2" transform="rotate(-28 233 304)" fill="#f4c7a1" />
+            <path d="M 236 306 q 3 2 2 6 M 241 305 q 3 2 2 7" fill="none" stroke="#e3a982" strokeWidth="1.6" strokeLinecap="round" opacity=".6" />
+            {/* waving arm */}
             <g className="ppl-wave-w">
-              <path d="M 166 208 C 148 186 136 162 130 142" fill="none" stroke="#f6f0e6" strokeWidth="26" strokeLinecap="round" />
-              <path d="M 133 152 L 127 136" fill="none" stroke="#e7dfd2" strokeWidth="24" strokeLinecap="round" />
-              <circle cx="124" cy="118" r="15.5" fill="#efbe97" />
-              <ellipse cx="138" cy="110" rx="6" ry="8" transform="rotate(28 138 110)" fill="#efbe97" />
+              <path d="M 162 222 C 146 214 130 194 121 164" fill="none" stroke="#f7f1e6" strokeWidth="25" strokeLinecap="round" />
+              <g transform="rotate(-22 121 160)">
+                <rect x="107" y="148" width="28" height="14" rx="7" fill="#e7ddcb" />
+              </g>
+              <g transform="translate(113 138)">
+                <circle r="14" fill="#f4c7a1" />
+                <ellipse cx="12" cy="-1" rx="5.5" ry="8" transform="rotate(38 12 -1)" fill="#f4c7a1" />
+                <path d="M -5 -12 q 1 6 0 10 M 1 -14 q 1 6 0 11 M 7 -12 q 1 5 0 9" fill="none" stroke="#e3a982" strokeWidth="1.8" strokeLinecap="round" opacity=".7" />
+              </g>
             </g>
           </g>
         </g>
@@ -97,50 +156,80 @@ export function HeroPeople({ job }: { job?: JobListItem }): React.JSX.Element {
         {/* ══════════ Man (right) ══════════ */}
         <g className="ppl-figure ppl-figure-man">
           <g className="ppl-bob">
-            <ellipse cx="332" cy="430" rx="27" ry="10" fill="#6b4a33" />
-            <ellipse cx="392" cy="430" rx="27" ry="10" fill="#6b4a33" />
-            <path d="M 324 300 C 320 344 316 388 311 422 L 351 422 C 353 388 356 344 360 306 Z" fill="#2b3345" />
-            <path d="M 360 306 C 364 344 368 388 370 422 L 410 422 C 405 388 401 344 399 300 Z" fill="#333c52" />
-            <rect x="322" y="294" width="80" height="11" rx="3" fill="#1b2233" />
-            <rect x="354" y="295" width="15" height="9" rx="2" fill="#cbd5e1" />
-            {/* inner arm holding coffee */}
-            <path d="M 322 212 C 306 230 297 248 298 266 C 299 280 308 290 320 296" fill="none" stroke="#2b4477" strokeWidth="26" strokeLinecap="round" />
-            <rect x="296" y="284" width="33" height="38" rx="5" fill="#ffffff" />
-            <rect x="296" y="296" width="33" height="11" fill="#d6a878" />
-            <rect x="293" y="278" width="39" height="8" rx="4" fill="#cbd5e1" />
-            <circle cx="322" cy="302" r="12.5" fill="#cb9067" />
+            {/* shoes */}
+            <path d="M 326 422 C 328 414 340 411 354 413 L 366 415 C 370 420 367 430 355 431 L 336 431 C 328 430 324 427 326 422 Z" fill="#4a3526" />
+            <path d="M 327 427 L 365 424" fill="none" stroke="#2b1d13" strokeWidth="2" strokeLinecap="round" opacity=".6" />
+            <path d="M 368 422 C 370 414 382 411 396 413 L 408 415 C 412 420 409 430 397 431 L 378 431 C 370 430 366 427 368 422 Z" fill="#4a3526" />
+            <path d="M 369 427 L 407 424" fill="none" stroke="#2b1d13" strokeWidth="2" strokeLinecap="round" opacity=".6" />
+            {/* trousers */}
+            <path d="M 338 314 C 336 350 334 388 334 419 L 365 419 C 366 387 368 350 370 318 Z" fill="#2a3348" />
+            <path d="M 370 318 C 372 350 374 387 375 419 L 405 419 C 405 388 403 350 400 314 Z" fill="#303b53" />
+            <path d="M 350 320 C 348 350 346 384 346 410" fill="none" stroke="#3c4a67" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+            <path d="M 388 320 C 390 350 392 384 392 410" fill="none" stroke="#435270" strokeWidth="2" strokeLinecap="round" opacity=".5" />
+            {/* belt */}
+            <rect x="335" y="307" width="68" height="11" rx="3" fill="#1a2030" />
+            <rect x="362" y="308.5" width="14" height="8" rx="2" fill="#cbd5e1" />
             {/* navy suit, white shirt, amber tie */}
-            <path d="M 322 208 C 326 190 342 181 362 181 C 382 181 398 190 402 208 L 410 302 C 411 309 405 314 398 314 L 326 314 C 319 314 313 309 314 302 Z" fill="url(#ppl-suit)" />
-            <path d="M 348 182 L 376 182 L 366 258 L 362 274 L 358 258 Z" fill="#f8fafc" />
-            <path d="M 351 154 H 373 V 184 C 369 190 355 190 351 184 Z" fill="#b97f58" />
-            <path d="M 346 180 L 358 186 L 350 194 Z M 378 180 L 366 186 L 374 194 Z" fill="#ffffff" />
-            <path d="M 356 186 L 368 186 L 366 198 L 358 198 Z" fill="#f5a524" />
-            <path d="M 358 198 L 366 198 L 370 248 L 362 266 L 354 248 Z" fill="#f5a524" />
-            <path d="M 362 202 V 246" fill="none" stroke="#ffd27a" strokeWidth="2.2" strokeLinecap="round" opacity=".8" />
-            <path d="M 344 183 L 362 186 L 362 280 L 350 258 L 332 208 Z" fill="#314c80" />
-            <path d="M 380 183 L 362 186 L 362 280 L 374 258 L 392 208 Z" fill="#2a4272" />
-            <circle cx="362" cy="286" r="3.6" fill="#d8deea" />
-            <circle cx="362" cy="298" r="3.6" fill="#d8deea" />
+            <path d="M 332 214 C 336 196 350 188 368 188 C 386 188 400 196 404 214 L 414 308 C 415 315 409 320 402 320 L 334 320 C 327 320 321 315 322 308 Z" fill="url(#ppl-suit)" />
+            <path d="M 398 198 C 404 208 408 224 410 242 L 415 308 C 415 315 409 320 402 320 L 384 320 C 398 290 402 246 392 192 Z" fill="#1c3058" opacity=".55" />
+            <path d="M 352 190 L 384 190 L 373 254 L 368 270 L 363 254 Z" fill="#f8fafc" />
+            <path d="M 354 158 H 382 V 192 C 376 199 360 199 354 192 Z" fill="#b97f58" />
+            <path d="M 354 166 C 360 173 376 173 382 166 V 176 C 376 183 360 183 354 176 Z" fill="#a26b48" opacity=".8" />
+            <path d="M 349 189 L 364 196 L 353 206 Z" fill="#ffffff" />
+            <path d="M 387 189 L 372 196 L 383 206 Z" fill="#ffffff" />
+            <path d="M 360 197 L 376 197 L 373 208 L 363 208 Z" fill="#f5a524" />
+            <path d="M 363 208 L 373 208 L 377 258 L 368 277 L 359 258 Z" fill="#f5a524" />
+            <path d="M 368 212 V 256" fill="none" stroke="#ffd27a" strokeWidth="2" strokeLinecap="round" opacity=".85" />
+            <path d="M 362 216 L 374 226 M 361 234 L 375 245 M 361 252 L 375 262" fill="none" stroke="#c97f12" strokeWidth="1.6" opacity=".55" />
+            <path d="M 347 190 L 368 194 L 368 282 L 355 260 L 335 214 Z" fill="#36538e" />
+            <path d="M 389 190 L 368 194 L 368 282 L 381 260 L 401 214 Z" fill="#2d487e" />
+            <path d="M 368 194 L 368 282" fill="none" stroke="#1c3058" strokeWidth="1.5" opacity=".6" />
+            <circle cx="368" cy="290" r="3.4" fill="#d8deea" />
+            <circle cx="368" cy="304" r="3.4" fill="#d8deea" />
             {/* head */}
-            <circle cx="326" cy="126" r="7" fill="#b97f58" />
-            <circle cx="398" cy="126" r="7" fill="#b97f58" />
-            <ellipse cx="362" cy="122" rx="36" ry="39" fill="#cb9067" />
-            <path d="M 325 112 C 322 82 342 64 365 64 C 390 64 403 84 400 114 C 394 98 382 90 364 90 C 346 90 333 98 325 112 Z" fill="#231a17" />
-            <path d="M 325 108 L 323 128 L 330 130 L 335 108 Z M 399 108 L 401 128 L 394 130 L 389 108 Z" fill="#231a17" />
-            <path d="M 344 82 C 354 74 372 74 384 82" fill="none" stroke="#3d2c26" strokeWidth="3" strokeLinecap="round" opacity=".8" />
-            <path d="M 340 114 Q 349 109 357 113 M 369 113 Q 377 109 386 114" fill="none" stroke="#2a1f1b" strokeWidth="3.2" strokeLinecap="round" />
-            <g className="ppl-eye"><ellipse cx="349" cy="125" rx="3.7" ry="4.8" fill="#1f1512" /></g>
-            <g className="ppl-eye"><ellipse cx="377" cy="125" rx="3.7" ry="4.8" fill="#1f1512" /></g>
-            <path d="M 363 131 q 2 3 0 5" fill="none" stroke="#a56a47" strokeWidth="2.5" strokeLinecap="round" />
-            <path d="M 351 143 Q 363 153 375 143" fill="none" stroke="#7a4636" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="338" cy="138" r="6" fill="#c27a58" opacity=".35" />
-            <circle cx="386" cy="138" r="6" fill="#c27a58" opacity=".35" />
-            {/* waving arm (viewer right) */}
+            <g transform="translate(0 -8)">
+              <circle cx="336" cy="142" r="6.5" fill="#b97f58" />
+              <circle cx="400" cy="142" r="6.5" fill="#b97f58" />
+              <ellipse cx="368" cy="140" rx="32" ry="36" fill="#c98e63" />
+              <path d="M 335 128 C 331 96 348 78 370 78 C 393 78 407 98 402 130 C 399 116 391 106 378 104 C 362 102 346 108 338 122 Z" fill="#1f1714" />
+              <path d="M 336 124 L 334 142 L 340 144 L 345 124 Z M 400 124 L 402 142 L 396 144 L 391 124 Z" fill="#1f1714" />
+              <path d="M 354 96 C 364 90 380 90 391 97" fill="none" stroke="#3a2b25" strokeWidth="2.5" strokeLinecap="round" opacity=".85" />
+              <path d="M 347 128 Q 354 124 361 127 M 375 127 Q 382 124 389 128" fill="none" stroke="#2a1f1b" strokeWidth="3" strokeLinecap="round" />
+              <g className="ppl-eye">
+                <ellipse cx="355" cy="142" rx="3.7" ry="4.8" fill="#1f1512" />
+                <circle cx="356.3" cy="140.4" r="1.15" fill="#ffffff" opacity=".9" />
+              </g>
+              <g className="ppl-eye">
+                <ellipse cx="381" cy="142" rx="3.7" ry="4.8" fill="#1f1512" />
+                <circle cx="382.3" cy="140.4" r="1.15" fill="#ffffff" opacity=".9" />
+              </g>
+              <path d="M 369 148 q 2 4 -1 6" fill="none" stroke="#a56a47" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M 357 161 Q 368 171 379 161" fill="none" stroke="#7a4636" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="346" cy="157" r="5.5" fill="#a55f42" opacity=".3" />
+              <circle cx="390" cy="157" r="5.5" fill="#a55f42" opacity=".3" />
+            </g>
+            {/* inner arm + coffee */}
+            <path d="M 334 222 C 318 234 308 252 309 270 C 310 280 316 290 328 296" fill="none" stroke="#2b467d" strokeWidth="24" strokeLinecap="round" />
+            <path d="M 312 277 C 308 272 316 268 312 262 M 323 277 C 319 272 327 268 323 262" fill="none" stroke="#9fb0d4" strokeWidth="2" strokeLinecap="round" opacity=".7" />
+            <circle cx="328" cy="303" r="11.5" fill="#c98e63" />
+            <rect x="302" y="288" width="30" height="34" rx="6" fill="#ffffff" />
+            <rect x="302" y="299" width="30" height="11" fill="#c99b6d" />
+            <rect x="298" y="281" width="38" height="8" rx="4" fill="#d7dde8" />
+            <g fill="#c98e63">
+              <rect x="322" y="292" width="15" height="8" rx="4" />
+              <rect x="322" y="301" width="15" height="8" rx="4" />
+            </g>
+            {/* waving arm */}
             <g className="ppl-wave-m">
-              <path d="M 404 210 C 420 188 432 164 440 142" fill="none" stroke="#2b4477" strokeWidth="26" strokeLinecap="round" />
-              <path d="M 436 152 L 442 138" fill="none" stroke="#ffffff" strokeWidth="24" strokeLinecap="round" />
-              <circle cx="452" cy="118" r="15.5" fill="#cb9067" />
-              <ellipse cx="438" cy="110" rx="6" ry="8" transform="rotate(-28 438 110)" fill="#cb9067" />
+              <path d="M 403 222 C 421 214 438 194 447 164" fill="none" stroke="#2b467d" strokeWidth="25" strokeLinecap="round" />
+              <g transform="rotate(22 447 160)">
+                <rect x="433" y="148" width="28" height="14" rx="7" fill="#ffffff" />
+              </g>
+              <g transform="translate(455 138)">
+                <circle r="14" fill="#c98e63" />
+                <ellipse cx="-12" cy="-1" rx="5.5" ry="8" transform="rotate(-38 -12 -1)" fill="#c98e63" />
+                <path d="M 5 -12 q -1 6 0 10 M -1 -14 q -1 6 0 11 M -7 -12 q -1 5 0 9" fill="none" stroke="#a8704c" strokeWidth="1.8" strokeLinecap="round" opacity=".7" />
+              </g>
             </g>
           </g>
         </g>
