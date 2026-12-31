@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { QUICK_CHIPS } from "@/lib/presets";
 import { HeroSearch } from "@/components/home/hero-search";
 import { HeroAmbient } from "@/components/home/hero-ambient";
-import { HeroFloatingJobs } from "@/components/home/hero-floating";
+import { HeroPeople } from "@/components/home/hero-people";
 import { LiveStrip } from "@/components/home/live-strip";
 import { LogoMarquee } from "@/components/home/logo-marquee";
 import { StatsBand } from "@/components/home/stats-band";
@@ -18,8 +18,6 @@ import { CategoryBento } from "@/components/home/category-bento";
 import { TopCompanies } from "@/components/home/top-companies";
 import { BatchBand } from "@/components/home/batch-band";
 import { CtaBand } from "@/components/home/cta-band";
-import { MascotGreeting } from "@/components/home/mascot-greeting";
-import { MascotJourney } from "@/components/home/mascot-journey";
 
 export const dynamic = "force-dynamic";
 
@@ -89,63 +87,56 @@ export default async function HomePage(): Promise<React.JSX.Element> {
     <>
       <section className="relative overflow-hidden border-b border-border">
         <HeroAmbient />
-        <div className="container-page relative pb-14 pt-14 sm:pb-20 sm:pt-24">
-          <HeroFloatingJobs jobs={latest.data} />
-          <div
-            id="mascot-hero-anchor"
-            className="relative z-10 mx-auto mb-2 w-[132px] sm:w-[152px] lg:w-[172px] xl:absolute xl:bottom-[34px] xl:right-3 xl:mb-0 xl:h-[200px] xl:w-[212px]"
-          >
-            <MascotGreeting idPrefix="hi-static" className="w-full" />
-          </div>
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-6 flex animate-fade-up justify-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-card/70 px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80 shadow-xs backdrop-blur">
-                <LiveDot />
-                <span>
-                  <span className="font-semibold text-foreground">Live</span> · New roles appear within minutes
+        <div className="container-page relative pb-14 pt-12 sm:pb-20 sm:pt-16">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-10 xl:gap-14">
+            <div className="min-w-0 text-center lg:text-left">
+              <div className="mb-5 flex animate-fade-up justify-center lg:justify-start">
+                <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-card/70 px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80 shadow-xs backdrop-blur">
+                  <LiveDot />
+                  <span>
+                    <span className="font-semibold text-foreground">Live</span> · New roles appear within minutes
+                  </span>
                 </span>
-              </span>
+              </div>
+              <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[46px] sm:leading-[1.04] lg:text-[42px] xl:text-[48px]">
+                Every internship and job.
+                <br />
+                The <span className="text-aurora">minute</span> it&apos;s posted.
+              </h1>
+              <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-muted-foreground sm:text-[17px] lg:mx-0">
+                We scan 1,000+ official career sites and top job boards every few minutes.
+              </p>
+              <div className="relative mx-auto mt-8 max-w-xl lg:mx-0">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-4 -inset-y-3 rounded-[30px] bg-gradient-to-r from-brand/20 via-[#7c5cff]/15 to-[#0ea5e9]/20 opacity-70 blur-2xl"
+                />
+                <div className="relative">
+                  <HeroSearch />
+                </div>
+              </div>
+              <nav
+                aria-label="Quick filters"
+                className="scroll-quiet -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_86%,transparent)] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none] lg:justify-start"
+              >
+                {QUICK_CHIPS.map((chip) => (
+                  <Link
+                    key={chip.label}
+                    href={chip.href}
+                    prefetch={false}
+                    className="inline-flex h-8 shrink-0 snap-start items-center rounded-full border border-border bg-background/80 px-3.5 text-[13px] font-medium text-foreground/80 backdrop-blur transition-[border-color,color,transform] duration-200 ease-[var(--ease-spring)] hover:-translate-y-px hover:border-border-strong hover:text-foreground active:scale-95 sm:shrink"
+                  >
+                    {chip.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="mt-6 flex justify-center lg:justify-start">
+                <LiveStrip initial={{ totalOpen: stats.totalOpen, newLastHour: stats.newLastHour, newLast24h: stats.newLast24h, lastUpdatedAt: stats.lastUpdatedAt }} />
+              </div>
             </div>
-            <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[52px] sm:leading-[1.03] lg:text-[64px]">
-              Every internship and job.
-              <br />
-              The <span className="text-aurora">minute</span> it&apos;s posted.
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-[16px] leading-relaxed text-muted-foreground sm:text-[18px]">
-              We scan 1,000+ official career sites and top job boards every few minutes.
-            </p>
-          </div>
-          <div className="relative mx-auto mt-9 max-w-3xl">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-4 -inset-y-3 rounded-[30px] bg-gradient-to-r from-brand/20 via-[#7c5cff]/15 to-[#0ea5e9]/20 opacity-70 blur-2xl"
-            />
-            <div className="relative">
-              <HeroSearch />
-            </div>
-          </div>
-          <div className="mx-auto max-w-4xl">
-            <nav
-              aria-label="Quick filters"
-              className="scroll-quiet -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_86%,transparent)] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none]"
-            >
-              {QUICK_CHIPS.map((chip) => (
-                <Link
-                  key={chip.label}
-                  href={chip.href}
-                  prefetch={false}
-                  className="inline-flex h-8 shrink-0 snap-start items-center rounded-full border border-border bg-background/80 px-3.5 text-[13px] font-medium text-foreground/80 backdrop-blur transition-[border-color,color,transform] duration-200 ease-[var(--ease-spring)] hover:-translate-y-px hover:border-border-strong hover:text-foreground active:scale-95 sm:shrink"
-                >
-                  {chip.label}
-                </Link>
-              ))}
-            </nav>
-            <div className="mt-7 flex justify-center">
-              <LiveStrip initial={{ totalOpen: stats.totalOpen, newLastHour: stats.newLastHour, newLast24h: stats.newLast24h, lastUpdatedAt: stats.lastUpdatedAt }} />
-            </div>
+            <HeroPeople job={latest.data[0]} />
           </div>
         </div>
-        <MascotJourney />
         <div className="relative border-t border-border bg-background/60 py-5">
           <LogoMarquee companies={companies.data} />
         </div>

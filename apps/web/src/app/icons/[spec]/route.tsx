@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import { BRAND_MARK_DATA_URI } from "@/lib/brand-mark";
 
 /**
  * PWA icons referenced by manifest.ts. Generated from the brand mark so there are no binary assets to keep in sync.
@@ -20,7 +19,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ spe
   const { spec } = await params;
   const cfg = SPECS[spec];
   if (!cfg) return new Response("Not found", { status: 404 });
-  const inner = cfg.radius === 0 ? Math.round(cfg.size * 0.74) : cfg.size;
+  const k = cfg.size / 24;
   return new ImageResponse(
     (
       <div
@@ -28,13 +27,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ spe
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
+          flexDirection: "column",
           justifyContent: "center",
-          background: cfg.radius === 0 ? "#fbf3e2" : "transparent",
+          gap: 1.6 * k,
+          paddingLeft: 6 * k,
+          background: "#2b5cff",
           borderRadius: cfg.radius,
         }}
       >
-        <img src={BRAND_MARK_DATA_URI} width={inner} height={inner} alt="" />
+        <div style={{ width: 12 * k, height: 2.6 * k, borderRadius: 1.3 * k, background: "#fff" }} />
+        <div style={{ width: 8.5 * k, height: 2.6 * k, borderRadius: 1.3 * k, background: "rgba(255,255,255,.78)" }} />
+        <div style={{ width: 5.2 * k, height: 2.6 * k, borderRadius: 1.3 * k, background: "rgba(255,255,255,.55)" }} />
       </div>
     ),
     {
